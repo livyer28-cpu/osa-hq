@@ -79,7 +79,7 @@ async function claim(){
   if(j.ok||j.error==='already_claimed'){await login();return}
   el('msg').textContent=(j.error==='key_too_short')?'المفتاح قصير، ١٢ حرف على الأقل.':'الخدمة رفضت، حاول تاني.';
 }
-async function logout(){setSess(null);location.reload()}
+async function logout(){await post('/admin/logout',{},true);setSess(null);location.reload()}
 async function load(){
   var j=await api({action:'list'});
   var box=el('list');
