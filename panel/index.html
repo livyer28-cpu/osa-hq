@@ -25,11 +25,20 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.74rem;directio
 </style></head><body>
 <h1>لوحة مفاتيح التراخيص</h1>
 <div class="host">بتتكلم مع: <b>mgkjynftnixgozjgxdzg.supabase.co</b>
-<div style="margin-top:4px">الخدمة الجديدة. التوكنات هنا للعرض والتجديد والإيقاف، وإصدار التوكنات لسه من لوحة Netlify لحد ما ننقل الخدمة.</div></div>
+<div style="margin-top:4px">الخدمة الجديدة. كل حركة هنا بتتنفذ على الخدمتين مع بعض، فالإيقاف والتجديد بيوصلوا للتطبيق اللي عند العميل على طول.</div></div>
 
 <div id="gate" class="card" hidden></div>
 
 <div id="app" hidden>
+  <div class="card"><b>توكن جديد</b>
+    <input id="nlabel" placeholder="اسم العميل" style="margin-top:6px">
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input id="nlimit" type="number" min="1" max="20" value="2" style="width:110px" title="عدد الأجهزة">
+      <button onclick="createTok()">إصدار</button>
+    </div>
+    <div class="muted" style="margin-top:6px">عدد الأجهزة المسموح لها. الكود بيظهر مرة واحدة بس، انسخه وقتها.</div>
+    <div id="newtok" style="margin-top:8px"></div>
+  </div>
   <div class="card"><b>التوكنات</b> <button class="ghost small" onclick="load()">تحديث</button>
     <div id="list" class="muted" style="margin-top:6px">…</div>
   </div>
@@ -89,7 +98,9 @@ async function load(){
     var act=t.revoked
       ? '<button class="small ghost" onclick="act(\'unrevoke\',\''+t.id+'\')">تشغيل</button>'
       : '<button class="small ghost" onclick="act(\'renew\',\''+t.id+'\')">تجديد سنة</button> <button class="small danger" onclick="act(\'revoke\',\''+t.id+'\')">إيقاف</button>';
-    return '<tr><td>'+esc(t.label)+'</td><td><code>'+t.id+'</code></td><td>'+(t.devicesUsed||0)+'/'+t.limit+'</td><td>'+st+'</td><td>'+act+'</td></tr>';
+    if((t.devicesUsed||0)>0) act+=' <button class="small ghost" onclick="act(\'release\',\''+t.id+'\')">تحرير الأجهزة</button>';
+    var tag=t.upstreamOnly?' <span class="muted">(من اللوحة التانية)</span>':'';
+    return '<tr><td>'+esc(t.label)+tag+'</td><td><code>'+t.id+'</code></td><td>'+(t.devicesUsed||0)+'/'+t.limit+'</td><td>'+st+'</td><td>'+act+'</td></tr>';
   }).join('');
   box.innerHTML='<table><tr><th>العميل</th><th>الكود</th><th>أجهزة</th><th>الباقي</th><th></th></tr>'+rows+'</table><div class="muted" style="margin-top:8px">'+j.total+' توكن</div>';
 }
@@ -98,6 +109,16 @@ async function act(action,id){
   if(!j.ok){alert(j.message||j.error||'فشل');return}
   load();
 }
+async function createTok(){
+  var label=el('nlabel').value.trim(), limit=Number(el('nlimit').value||2);
+  var j=await api({action:'create',label:label,limit:limit});
+  var box=el('newtok');
+  if(!j.ok){box.innerHTML='<div class="bad">'+esc(j.message||j.error||'فشل')+'</div>';return}
+  var up=(j.upstream==='applied')?'اتسجل على الخدمتين.':(j.upstream==='failed'?'الخدمة التانية ما ردتش، هيتظبط مع أول تجديد.':'');
+  box.innerHTML='<div style="background:#151c24;border:1px solid #26313c;border-radius:9px;padding:10px"><div class="muted">كود العميل '+esc(j.label)+' (مرة واحدة بس):</div><code style="font-size:.95rem;margin-top:6px;display:block">'+esc(j.token)+'</code><div class="muted" style="margin-top:6px">'+esc(up)+'</div><button class="ghost small" onclick="copyTok(\''+esc(j.token)+'\')">نسخ</button></div>';
+  el('nlabel').value=''; load();
+}
+function copyTok(t){if(navigator.clipboard)navigator.clipboard.writeText(t);el('newtok').querySelector('button').textContent='اتنسخ'}
 async function audit(){
   var j=await api({action:'audit'});
   var box=el('audit');
