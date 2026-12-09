@@ -13,7 +13,7 @@
   :root{--ink:#080b0f;--gold:#c9a24a;--gold-2:#e2bd72;--txt:#eee9df;--muted:#8f9aa6;--line:rgba(255,255,255,.09)}
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
-  body{background:#e9e5de;color:var(--txt);overflow:hidden;position:fixed;inset:0;
+  body{background:radial-gradient(120% 80% at 50% 44%,#f3ede2 0%,#e6dfd3 46%,#d3ccc0 100%);color:var(--txt);overflow:hidden;position:fixed;inset:0;
     font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
   #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
   .bar{position:fixed;inset-inline:0;top:0;z-index:20;height:54px;display:flex;align-items:center;gap:10px;padding:0 12px;
@@ -117,13 +117,13 @@ const C = {
 
 /* ============ renderer ============ */
 const canvas = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({canvas, antialias:false, powerPreference:'high-performance'});
+const renderer = new THREE.WebGLRenderer({canvas, antialias:false, powerPreference:'high-performance', alpha:true});
 let pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
 renderer.setPixelRatio(pixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xe9e5de);
+scene.background = new THREE.Color(0xddd7c9);
 
 const camera = new THREE.PerspectiveCamera(48, window.innerWidth/window.innerHeight, 0.08, 200);
 const orthoCam = new THREE.OrthographicCamera(-20, 20, 14, -14, 0.1, 300);
@@ -170,6 +170,17 @@ const block = (x, z, w, d) => colliders.push({x0:x-w/2, x1:x+w/2, z0:z-d/2, z1:z
 const FLOOR_W = 36, FLOOR_D = 26;      // x: -18..18, z: -13..13
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR_W, FLOOR_D), new THREE.MeshLambertMaterial({color:C.floor}));
 floor.rotation.x = -Math.PI/2; scene.add(floor);
+// warm ground fade: the room sits in space instead of on a hard band
+(function(){
+  const gc = document.createElement('canvas'); gc.width = gc.height = 512;
+  const gx = gc.getContext('2d');
+  const grad = gx.createRadialGradient(256, 256, 30, 256, 256, 258);
+  grad.addColorStop(0, '#c8c2b4'); grad.addColorStop(.45, '#cfc9bb'); grad.addColorStop(.8, '#d8d2c4'); grad.addColorStop(1, '#ddd7c9');
+  gx.fillStyle = grad; gx.fillRect(0, 0, 512, 512);
+  const tex = new THREE.CanvasTexture(gc);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(210, 210), new THREE.MeshBasicMaterial({map:tex}));
+  ground.rotation.x = -Math.PI/2; ground.position.y = -0.07; scene.add(ground);
+})();
 
 // warm back + side walls (back wall carries the window band)
 put(FLOOR_W, 4.2, .34, 0, 2.1, -FLOOR_D/2, C.wall);            // back wall
@@ -429,14 +440,14 @@ const isPortrait = () => window.innerHeight > window.innerWidth * 1.15;
 
 function fitOverview(){
   const a = window.innerWidth / window.innerHeight;
-  const needW = isPortrait() ? 27.5 : 38, needH = isPortrait() ? 24 : 22;
+  const needW = isPortrait() ? 12.8 : 38, needH = isPortrait() ? 24 : 22;
   let w = Math.max(needW, needH * a), h = w / a;
   w *= 1.03; h *= 1.03;
   orthoCam.left = -w/2; orthoCam.right = w/2; orthoCam.top = h/2; orthoCam.bottom = -h/2;
   orthoCam.updateProjectionMatrix();
 }
 fitOverview();
-if(isPortrait()){ overviewYaw = Math.PI/2; overviewTilt = 0.78; overviewZoom = 1.0; }
+if(isPortrait()){ overviewYaw = Math.PI/2; overviewTilt = 0.62; overviewZoom = 1.0; }
 
 function setMode(next){
   mode = next;
@@ -564,11 +575,18 @@ function step(){
   if(mode === 'overview'){
     activeCam = orthoCam;
     const D = 90;
-    orthoCam.position.set(Math.sin(overviewYaw) * D * Math.cos(overviewTilt), D * Math.sin(overviewTilt), Math.cos(overviewYaw) * D * Math.cos(overviewTilt));
+    /* on a phone the whole floor cannot fill a tall screen, so frame the team itself */
+    let tx = 0, tz = 0;
+    if(isPortrait() && people.length){
+      let sx = 0, sz = 0;
+      for(const p of people){ sx += p.x; sz += p.z; }
+      tx = sx / people.length; tz = sz / people.length;
+    }
+    orthoCam.position.set(tx + Math.sin(overviewYaw) * D * Math.cos(overviewTilt), D * Math.sin(overviewTilt), tz + Math.cos(overviewYaw) * D * Math.cos(overviewTilt));
     orthoCam.zoom = overviewZoom;
     orthoCam.updateProjectionMatrix();
     orthoCam.up.set(0,1,0);
-    orthoCam.lookAt(0, 0, 0);
+    orthoCam.lookAt(tx, 0, tz);
   } else {
     activeCam = camera;
     const speed = 6.4;
