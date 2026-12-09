@@ -216,7 +216,7 @@
     var fullH = WORLD * (TH/2);
     var availH = H - 88;           // header + ticker
     var availW = W - 16;
-    scale = Math.min(availW / (halfW*2), availH / (fullH*2 + 96));
+    scale = Math.min(availW / (halfW*2), availH / (fullH*2 + 96)) * 0.95;
     scale = Math.max(scale, 0.28);
     offX = W/2;
     offY = 56 + (availH - fullH*2*scale)/2 + 24*scale;
@@ -538,6 +538,8 @@
     var dotW = 10;
     var wTotal = tw + stw + dotW + 12;
     var bx = p.x - wTotal/2, by = p.y - 30*k - 24;
+    bx = Math.max(4, Math.min(W - wTotal - 4, bx));
+    by = Math.max(60, by);
     ctx.fillStyle = "rgba(8,11,15,.72)";
     roundRect(ctx, bx, by, wTotal, 17, 5);
     ctx.fill();
