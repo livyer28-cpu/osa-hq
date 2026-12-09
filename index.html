@@ -142,6 +142,11 @@ function put(w,h,d,x,y,z,color,ry){
   if(!groups.has(color)) groups.set(color, []);
   groups.get(color).push({w,h,d,x,y,z,ry:ry||0});
 }
+function shadow(x, z, w, d){
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d),
+    new THREE.MeshBasicMaterial({color:0x6b6357, transparent:true, opacity:.16, depthWrite:false}));
+  m.rotation.x = -Math.PI/2; m.position.set(x, .012, z); scene.add(m);
+}
 function flushBoxes(){
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
   groups.forEach((list, color) => {
@@ -217,11 +222,13 @@ function reception(){
   // glass partition with a door gap
   for(const gx of [-15.6, -14.2, -11.0, -9.6]){
     const g = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 2.1),
-      new THREE.MeshLambertMaterial({color:C.glass, transparent:true, opacity:.35}));
+      new THREE.MeshLambertMaterial({color:C.glass, transparent:true, opacity:.5, side:THREE.DoubleSide}));
     g.position.set(gx, 1.1, cz + 2.2); scene.add(g);
-    put(.09, 2.2, .09, gx - .66, 1.1, cz + 2.2, C.metal);
-    put(.09, 2.2, .09, gx + .66, 1.1, cz + 2.2, C.metal);
+    put(.09, 2.2, .09, gx - .66, 1.1, cz + 2.2, C.wall);
+    put(.09, 2.2, .09, gx + .66, 1.1, cz + 2.2, C.wall);
   }
+  put(6.6, .09, .1, -12.6, 2.16, cz + 2.2, C.wall);
+  put(6.6, .14, .2, -12.6, .07, cz + 2.2, C.woodD);
   block(cx, cz + 2.2, 6.6, .2);
   // bench + plant
   put(1.9, .45, .7, cx + 4.3, .28, cz + 1.2, C.chair);
@@ -233,7 +240,9 @@ function reception(){
 function meetingRoom(){
   const cx = -13, cz = -6.5;
   put(3.8, .1, 1.7, cx, .78, cz, C.white);                     // table
+  put(5.6, .04, 3.4, cx, .03, cz, C.rug);                     // rug: the room reads as a room from above
   put(3.8, .06, 1.7, cx, .83, cz, C.wood);
+  shadow(cx, cz, 4.6, 2.4);
   [[-1.6,-.6],[0,-.6],[1.6,-.6],[-1.6,.6],[0,.6],[1.6,.6]].forEach(p => {
     put(.44,.44,.44, cx + p[0], .22, cz + p[1], C.chair);
   });
@@ -241,12 +250,13 @@ function meetingRoom(){
   // glass walls on two sides
   for(let i = 0; i < 4; i++){
     const g = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.3),
-      new THREE.MeshLambertMaterial({color:C.glass, transparent:true, opacity:.3}));
+      new THREE.MeshLambertMaterial({color:C.glass, transparent:true, opacity:.5, side:THREE.DoubleSide}));
     g.position.set(cx - 3.6 + i * 2.4, 1.2, cz + 2.6); scene.add(g);
   }
   block(cx, cz + 2.6, 9.6, .18);
-  put(.14, 2.4, .14, cx - 4.7, 1.2, cz + 2.6, C.metal);
-  put(.14, 2.4, .14, cx + 4.7, 1.2, cz + 2.6, C.metal);
+  put(9.6, .1, .12, cx, 2.42, cz + 2.6, C.wall);
+  put(9.6, .14, .2, cx, .07, cz + 2.6, C.woodD);
+  for(let i = 0; i <= 4; i++) put(.1, 2.4, .1, cx - 4.6 + i * 2.4, 1.2, cz + 2.6, C.wall);
   plant(cx + 5.2, cz - 2.4, 1.1);
 }
 
@@ -298,6 +308,7 @@ function lounge(){
 function coffee(){
   const cx = 13.5, cz = 0;
   put(4.2, .95, .85, cx, .5, cz, C.woodD);
+  shadow(cx, cz, 5.0, 1.5);
   put(4.3, .08, .95, cx, 1.0, cz, C.white);
   put(.5,.34,.42, cx - 1.2, 1.2, cz, C.dark);              // coffee machine
   put(.4,.28,.4, cx + .2, 1.18, cz, C.metal);
@@ -314,6 +325,8 @@ function storage(){
   for(let i = 0; i < 3; i++){
     const x = 9.2 + i * 2.9;
     put(2.5, 2.1, .5, x, 1.05, -11.2, C.white);
+    shadow(x, -11.2, 3.1, 1.0);
+    put(2.58, .1, .58, x, 2.12, -11.2, C.white);   // closed top: from above it reads as a cabinet, not floating shelves
     for(let s = 0; s < 3; s++) put(2.4, .06, .55, x, .55 + s * .55, -11.15, C.wood);
     put(.9,.35,.4, x - .5, .75, -11.05, C.acc);
     put(.6,.3,.35, x + .4, 1.3, -11.05, C.chairD);
@@ -440,7 +453,7 @@ const isPortrait = () => window.innerHeight > window.innerWidth * 1.15;
 
 function fitOverview(){
   const a = window.innerWidth / window.innerHeight;
-  const needW = isPortrait() ? 12.8 : 38, needH = isPortrait() ? 24 : 22;
+  const needW = isPortrait() ? 13.8 : 38, needH = isPortrait() ? 26 : 22;
   let w = Math.max(needW, needH * a), h = w / a;
   w *= 1.03; h *= 1.03;
   orthoCam.left = -w/2; orthoCam.right = w/2; orthoCam.top = h/2; orthoCam.bottom = -h/2;
@@ -580,7 +593,7 @@ function step(){
     if(isPortrait() && people.length){
       let sx = 0, sz = 0;
       for(const p of people){ sx += p.x; sz += p.z; }
-      tx = sx / people.length; tz = sz / people.length;
+      tx = sx / people.length; tz = sz / people.length + 1.5;
     }
     orthoCam.position.set(tx + Math.sin(overviewYaw) * D * Math.cos(overviewTilt), D * Math.sin(overviewTilt), tz + Math.cos(overviewYaw) * D * Math.cos(overviewTilt));
     orthoCam.zoom = overviewZoom;
