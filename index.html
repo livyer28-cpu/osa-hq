@@ -172,10 +172,10 @@ const floor = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR_W, FLOOR_D), new THRE
 floor.rotation.x = -Math.PI/2; scene.add(floor);
 
 // warm back + side walls (back wall carries the window band)
-put(FLOOR_W, 3.2, .3, 0, 1.6, -FLOOR_D/2, C.wall);            // back wall
-put(.3, 3.2, FLOOR_D, -FLOOR_W/2, 1.6, 0, C.wall2);           // left wall
-put(.3, 3.2, FLOOR_D,  FLOOR_W/2, 1.6, 0, C.wall2);           // right wall
-put(FLOOR_W, .18, .34, 0, 3.2, -FLOOR_D/2, C.woodD);          // cornice
+put(FLOOR_W, 4.2, .34, 0, 2.1, -FLOOR_D/2, C.wall);            // back wall
+put(.34, 4.2, FLOOR_D, -FLOOR_W/2, 2.1, 0, C.wall2);           // left wall
+put(.34, 4.2, FLOOR_D,  FLOOR_W/2, 2.1, 0, C.wall2);           // right wall
+put(FLOOR_W, .22, .42, 0, 4.2, -FLOOR_D/2, C.woodD);          // cornice
 put(FLOOR_W, .22, .12, 0, .11, -FLOOR_D/2 + .2, C.woodD);
 put(.12, .22, FLOOR_D, -FLOOR_W/2 + .2, .11, 0, C.woodD);
 put(.12, .22, FLOOR_D, FLOOR_W/2 - .2, .11, 0, C.woodD);
@@ -184,11 +184,13 @@ block(0, -FLOOR_D/2, FLOOR_W, .6); block(-FLOOR_W/2, 0, .6, FLOOR_D); block(FLOO
 // window band on the back wall
 for(let i = 0; i < 7; i++){
   const x = -14 + i * 4.2;
-  const g = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.0),
-    new THREE.MeshLambertMaterial({color:0xdceaf2, transparent:true, opacity:.92}));
-  g.position.set(x, 1.95, -FLOOR_D/2 + .18); scene.add(g);
-  put(.1, 2.2, .1, x - 1.75, 1.95, -FLOOR_D/2 + .2, C.white);
-  put(.1, 2.2, .1, x + 1.75, 1.95, -FLOOR_D/2 + .2, C.white);
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.9),
+    new THREE.MeshLambertMaterial({color:0xdceaf2, transparent:true, opacity:.94}));
+  g.position.set(x, 2.35, -FLOOR_D/2 + .2); scene.add(g);
+  put(.12, 3.0, .12, x - 1.75, 2.35, -FLOOR_D/2 + .22, C.white);
+  put(.12, 3.0, .12, x + 1.75, 2.35, -FLOOR_D/2 + .22, C.white);
+  put(3.5, .12, .12, x, 3.82, -FLOOR_D/2 + .22, C.white);
+  put(3.5, .12, .12, x, .88, -FLOOR_D/2 + .22, C.white);
 }
 
 /* ---- reception (front-left) ---- */
@@ -361,6 +363,9 @@ const SHARED = (() => {
   return out;
 })();
 function seatFor(i){
+  const talk = [{x:-4.0, z:5.4, face:0.6}, {x:-2.6, z:5.9, face:3.6}, {x:2.6, z:6.2, face:2.4}, {x:4.0, z:6.7, face:5.4}];
+  const total = STAFF.length;
+  if(total > 4 && i >= total - 4) return {kind:'talk', ...talk[i - (total - 4)]};
   if(i < DESK_SEATS.length) return {kind:'desk', x:DESK_SEATS[i].x, z:DESK_SEATS[i].z, face:DESK_SEATS[i].face};
   const j = i - DESK_SEATS.length;
   if(j < SHARED.length) return SHARED[j];
@@ -424,14 +429,14 @@ const isPortrait = () => window.innerHeight > window.innerWidth * 1.15;
 
 function fitOverview(){
   const a = window.innerWidth / window.innerHeight;
-  const needW = isPortrait() ? 27 : 38, needH = isPortrait() ? 30 : 22;
+  const needW = isPortrait() ? 27.5 : 38, needH = isPortrait() ? 24 : 22;
   let w = Math.max(needW, needH * a), h = w / a;
   w *= 1.03; h *= 1.03;
   orthoCam.left = -w/2; orthoCam.right = w/2; orthoCam.top = h/2; orthoCam.bottom = -h/2;
   orthoCam.updateProjectionMatrix();
 }
 fitOverview();
-if(isPortrait()) overviewYaw = Math.PI/2;
+if(isPortrait()){ overviewYaw = Math.PI/2; overviewTilt = 0.78; overviewZoom = 1.0; }
 
 function setMode(next){
   mode = next;
@@ -588,17 +593,19 @@ function step(){
 
   // labels with a light overlap push
   const placed = [], W = window.innerWidth, H = window.innerHeight;
+  const showTags = W >= 620;
   people.forEach(p => {
     projV.set(p.g.position.x, p.g.position.y + 1.5, p.g.position.z).project(activeCam);
-    const vis = projV.z < 1 && projV.z > -1 && Math.abs(projV.x) < 1.1 && Math.abs(projV.y) < 1.1;
+    const vis = showTags && projV.z < 1 && projV.z > -1 && Math.abs(projV.x) < 1.1 && Math.abs(projV.y) < 1.1;
     if(!vis){ p.el.style.display = 'none'; return; }
     p.el.style.display = 'flex';
     let x = (projV.x*0.5+0.5)*W, y = (-projV.y*0.5+0.5)*H;
     const w = p.el.offsetWidth || 84, h = p.el.offsetHeight || 17;
-    for(let i = 0; i < 9; i++){
+    for(let i = 0; i < 12; i++){
       const clash = placed.find(q => Math.abs(q.x - x) < (q.w + w)/2 + 2 && Math.abs(q.y - y) < (q.h + h)/2 + 1);
       if(!clash) break;
-      y = clash.y - h - 2;
+      if(i < 8) y = clash.y - h - 2;
+      else x = clash.x + (i % 2 ? 1 : -1) * (clash.w + w) / 2 + 4;
     }
     placed.push({x, y, w, h});
     p.el.style.left = x + 'px'; p.el.style.top = y + 'px';
