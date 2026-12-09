@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة مفاتيح التراخيص</title>
+<style>
+:root{--bg:#0c1015;--card:#10161d;--line:#223040;--ink:#e8eef4;--dim:#8d99a5;--gold:#c9a24a;--red:#e06c6c;--green:#6cc08a}
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:16px;max-width:760px;line-height:1.5}
+h1{font-size:1.15rem;margin:0 0 6px}
+.host{background:#131c25;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:.78rem;color:var(--dim);margin:10px 0}
+.host b{color:var(--ink);direction:ltr;display:inline-block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.75rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+input{background:#151c24;border:1px solid #26313c;color:var(--ink);border-radius:9px;padding:9px;font:inherit;font-size:.9rem;width:100%}
+button{background:var(--gold);color:#141008;border:0;border-radius:9px;padding:8px 13px;font:inherit;font-weight:600;cursor:pointer;margin-top:8px}
+button.ghost{background:#26313c;color:var(--ink);font-weight:500}
+button.small{margin:0;padding:4px 8px;font-size:.72rem;border-radius:7px}
+button.danger{background:#3a2226;color:#ffb4b4}
+table{width:100%;border-collapse:collapse;font-size:.78rem;margin-top:6px}
+th,td{padding:6px 4px;border-bottom:1px solid #1d2731;text-align:right;vertical-align:middle}
+th{color:var(--dim);font-weight:500;font-size:.72rem}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.74rem;direction:ltr;display:inline-block}
+.muted{color:var(--dim);font-size:.76rem}
+.bad{color:var(--red);font-size:.8rem;margin-top:8px}
+[hidden]{display:none!important}
+</style></head><body>
+<h1>لوحة مفاتيح التراخيص</h1>
+<div class="host">بتتكلم مع: <b>mgkjynftnixgozjgxdzg.supabase.co</b>
+<div style="margin-top:4px">الخدمة الجديدة. التوكنات هنا للعرض والتجديد والإيقاف، وإصدار التوكنات لسه من لوحة Netlify لحد ما ننقل الخدمة.</div></div>
+
+<div id="gate" class="card" hidden></div>
+
+<div id="app" hidden>
+  <div class="card"><b>التوكنات</b> <button class="ghost small" onclick="load()">تحديث</button>
+    <div id="list" class="muted" style="margin-top:6px">…</div>
+  </div>
+  <div class="card"><b>سجل الحركة</b> <button class="ghost small" onclick="audit()">تحديث</button>
+    <div id="audit" class="muted" style="margin-top:6px"></div>
+  </div>
+  <div class="card"><button class="ghost" onclick="logout()">خروج من الجهاز ده</button>
+    <div class="muted" style="margin-top:6px">الجهاز بيفضل داخل ٩٠ يوم من غير ما تكتب المفتاح. المفتاح نفسه مش بيتخزن هنا.</div>
+  </div>
+</div>
+
+<script>
+var API='https://mgkjynftnixgozjgxdzg.supabase.co/functions/v1/licence';
+var SKEY='osa_session_v1';
+function sess(){try{return JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){return null}}
+function setSess(v){try{if(v)localStorage.setItem(SKEY,JSON.stringify(v));else localStorage.removeItem(SKEY)}catch(e){}}
+async function post(path,body,auth){
+  var h={'content-type':'application/json'};
+  var s=sess(); if(auth&&s&&s.token)h['x-admin-session']=s.token;
+  var r=await fetch(API+path,{method:'POST',headers:h,body:JSON.stringify(body||{})});
+  var j={}; try{j=await r.json()}catch(e){j={ok:false,error:'bad_response'}}
+  j._status=r.status; return j;
+}
+async function api(b){return post('/admin/api',b,true)}
+function el(id){return document.getElementById(id)}
+function show(){el('gate').hidden=true;el('app').hidden=false}
+async function boot(){
+  var st={}; try{var r=await fetch(API+'/admin/status');st=await r.json()}catch(e){}
+  var s=sess();
+  if(s&&s.token){var j=await api({action:'stats'});if(j.ok){show();load();audit();return}setSess(null)}
+  el('gate').hidden=false;
+  if(st.claimed){
+    el('gate').innerHTML='<b>دخول</b><div class="muted" style="margin-top:4px">اكتب مفتاح الإدارة مرة واحدة على الجهاز ده.</div><input id="k" type="password" placeholder="مفتاح الإدارة" autocomplete="current-password"><button onclick="login()">دخول</button><div id="msg" class="bad"></div>';
+  }else{
+    el('gate').innerHTML='<b>أول مرة</b><div class="muted" style="margin-top:4px">اكتب مفتاح الإدارة اللي تختاره بنفسك، ١٢ حرف على الأقل.</div><input id="k" type="password" placeholder="مفتاح الإدارة" autocomplete="new-password"><button onclick="claim()">حفظ المفتاح</button><div id="msg" class="bad"></div>';
+  }
+}
+async function login(){
+  var k=el('k').value.trim();
+  var j=await post('/admin/session',{key:k},false);
+  if(j.ok&&j.session){setSess({token:j.session,exp:Date.now()+(j.days||90)*86400000});show();load();audit()}
+  else el('msg').textContent=(j.error==='slow_down')?'استنى شوية وحاول تاني.':'المفتاح مش صح.';
+}
+async function claim(){
+  var k=el('k').value.trim();
+  var j=await post('/admin/claim',{key:k},false);
+  if(j.ok||j.error==='already_claimed'){await login();return}
+  el('msg').textContent=(j.error==='key_too_short')?'المفتاح قصير، ١٢ حرف على الأقل.':'الخدمة رفضت، حاول تاني.';
+}
+async function logout(){setSess(null);location.reload()}
+async function load(){
+  var j=await api({action:'list'});
+  var box=el('list');
+  if(!j.ok){box.textContent=(j.error==='denied')?'الجلسة خلصت، اعمل تحديث للصفحة.':JSON.stringify(j);return}
+  var rows=(j.tokens||[]).map(function(t){
+    var st=t.expired?'<b style="color:var(--red)">منتهي</b>':(t.revoked?'<span class="muted">موقوف</span>':(t.daysLeft+' يوم'));
+    var act=t.revoked
+      ? '<button class="small ghost" onclick="act(\'unrevoke\',\''+t.id+'\')">تشغيل</button>'
+      : '<button class="small ghost" onclick="act(\'renew\',\''+t.id+'\')">تجديد سنة</button> <button class="small danger" onclick="act(\'revoke\',\''+t.id+'\')">إيقاف</button>';
+    return '<tr><td>'+esc(t.label)+'</td><td><code>'+t.id+'</code></td><td>'+(t.devicesUsed||0)+'/'+t.limit+'</td><td>'+st+'</td><td>'+act+'</td></tr>';
+  }).join('');
+  box.innerHTML='<table><tr><th>العميل</th><th>الكود</th><th>أجهزة</th><th>الباقي</th><th></th></tr>'+rows+'</table><div class="muted" style="margin-top:8px">'+j.total+' توكن</div>';
+}
+async function act(action,id){
+  var j=await api({action:action,id:id});
+  if(!j.ok){alert(j.message||j.error||'فشل');return}
+  load();
+}
+async function audit(){
+  var j=await api({action:'audit'});
+  var box=el('audit');
+  if(!j.ok){box.textContent=JSON.stringify(j);return}
+  var rows=(j.entries||[]).slice(-25).reverse().map(function(e){return '<tr><td><code>'+(e.at||'').slice(0,16).replace('T',' ')+'</code></td><td>'+esc(e.action||'')+'</td><td>'+esc(e.label||e.id||'')+'</td></tr>'}).join('');
+  box.innerHTML=rows?'<table><tr><th>الوقت</th><th>الحركة</th><th></th></tr>'+rows+'</table>':'مفيش حركة.';
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+boot();
+</script></body></html>
