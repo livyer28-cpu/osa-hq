@@ -29,11 +29,11 @@
   .btn.primary{background:var(--gold);color:#141008;border-color:transparent;font-weight:600}
   a.btn{text-decoration:none;display:inline-flex;align-items:center}
   #labels{position:fixed;inset:0;z-index:12;pointer-events:none;overflow:hidden}
-  .lbl{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:10px;font-weight:600;color:#f3f6f9;
-    background:rgba(12,17,23,.80);border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:2px 6px;
+  .lbl{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-size:9.5px;font-weight:600;color:#f3f6f9;
+    background:rgba(12,17,23,.80);border:1px solid rgba(255,255,255,.12);border-radius:5px;padding:1px 5px;
     display:flex;align-items:center;gap:4px;will-change:left,top;box-shadow:0 2px 8px rgba(0,0,0,.25)}
   .lbl i{width:5px;height:5px;border-radius:50%;display:inline-block;flex:none}
-  .lbl span{color:#aab6c1;font-weight:500;font-size:9.5px}
+  .lbl span{color:#a7b3be;font-weight:500;font-size:9px}
   .joy{position:fixed;inset-inline-start:18px;bottom:70px;width:112px;height:112px;border-radius:50%;z-index:16;
     border:1px solid rgba(255,255,255,.22);background:rgba(12,17,23,.35);display:none;touch-action:none}
   .joy.on{display:block}
@@ -109,7 +109,7 @@ let STAFF = FALLBACK;
 
 /* ============ palette ============ */
 const C = {
-  floor:0xdfdcd7, floor2:0xd4d1cb, wall:0xf7e9d1, wall2:0xf0e0c4, wood:0xc9a978, woodD:0xb59563,
+  floor:0xd2d4d2, floor2:0xc8cac8, wall:0xf7e9d1, wall2:0xf0e0c4, wood:0xc9a978, woodD:0xb59563,
   deskTop:0xf6f4f0, deskEdge:0xdcd8d1, metal:0x8f9aa3, chair:0x8fa2b2, chairD:0x6f8494,
   screen:0x39414a, screen2:0x5b6a78, couch:0x93a6b4, rug:0xc3cdd4, plant:0x4e8a5f, plantD:0x3d7049,
   glass:0xcfe4ec, white:0xf7f5f1, dark:0x2b3138, paper:0xe9e4da, acc:0xc9a24a
@@ -241,7 +241,7 @@ function meetingRoom(){
 const seats = [];
 function island(cx, cz){
   const dx = 1.15, dz = 1.0;
-  put(4.9, .02, 3.9, cx, .02, cz, 0xd2cdc6);
+  put(4.9, .02, 3.9, cx, .02, cz, 0xc3c8c9);
   [[-dx,-dz],[dx,-dz],[-dx,dz],[dx,dz]].forEach(p => {
     const x = cx + p[0], z = cz + p[1];
     put(1.7, .09, .8, x, .74, z, C.deskTop);
@@ -342,7 +342,13 @@ const shadowGeo = new THREE.CircleGeometry(.34, 12);
 /* Seats are handed out by position in the staff list, so a new employee takes the next
    free desk and nobody already seated moves. Desks first (24 of them), then the shared
    spots, then an expansion row along the front so people never overlap. */
-const DESK_SEATS = seats.slice();
+const DESK_SEATS = (() => {
+  const per = [];
+  for (let i = 0; i < seats.length; i += 4) per.push(seats.slice(i, i + 4));
+  const out = [];
+  for (let d = 0; d < 4; d++) for (const g of per) if (g[d]) out.push(g[d]);
+  return out;
+})();
 const SHARED = (() => {
   const out = [];
   for(const p of [[-1.6,-.6],[0,-.6],[1.6,-.6],[-1.6,.6],[0,.6],[1.6,.6]]) out.push({kind:'meet', x:-13+p[0], z:-6.5+p[1], face: p[1] > 0 ? Math.PI : 0});
@@ -589,7 +595,7 @@ function step(){
     p.el.style.display = 'flex';
     let x = (projV.x*0.5+0.5)*W, y = (-projV.y*0.5+0.5)*H;
     const w = p.el.offsetWidth || 84, h = p.el.offsetHeight || 17;
-    for(let i = 0; i < 5; i++){
+    for(let i = 0; i < 9; i++){
       const clash = placed.find(q => Math.abs(q.x - x) < (q.w + w)/2 + 2 && Math.abs(q.y - y) < (q.h + h)/2 + 1);
       if(!clash) break;
       y = clash.y - h - 2;
