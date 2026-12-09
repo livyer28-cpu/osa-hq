@@ -207,7 +207,8 @@
   }
 
   function fit(){
-    W = canvas.clientWidth; H = canvas.clientHeight;
+    W = window.innerWidth || document.documentElement.clientWidth;
+    H = window.innerHeight || document.documentElement.clientHeight;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     // world extents in base px
@@ -215,10 +216,10 @@
     var fullH = WORLD * (TH/2);
     var availH = H - 88;           // header + ticker
     var availW = W - 16;
-    scale = Math.min(availW / (halfW*2), availH / (fullH + 96));
+    scale = Math.min(availW / (halfW*2), availH / (fullH*2 + 96));
     scale = Math.max(scale, 0.28);
     offX = W/2;
-    offY = 56 + (availH - fullH*scale)/2 + 18*scale;
+    offY = 56 + (availH - fullH*2*scale)/2 + 24*scale;
     buildStatic();
     layoutStaff();
   }
@@ -626,6 +627,7 @@
   WIDE = window.innerWidth >= 900;
   fit();
   requestAnimationFrame(function(){ WIDE = window.innerWidth >= 900; fit(); });
+  setTimeout(function(){ WIDE = window.innerWidth >= 900; fit(); }, 350);
   window.addEventListener("load", function(){ WIDE = window.innerWidth >= 900; fit(); });
   requestAnimationFrame(function(t){ last = t; requestAnimationFrame(step); });
 
