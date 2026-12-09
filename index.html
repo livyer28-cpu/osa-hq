@@ -2,646 +2,661 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مقر أوسا — الفريق والشغل</title>
-<meta name="description" content="مقر أوسا: الفريق اللي بيمسك مشاريع أوسا كاد والقنوات والمتجر والتأشيرات. الأقسام، الموظفين، وحالة الشغل دلوقتي.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مقر أوسا — المقر الشغال</title>
+<meta name="description" content="مقر أوسا الافتراضي: مكتب متحرك فيه ست أقسام وفريق شغال على أوسا كاد والقنوات والمتجر والتأشيرات.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f14'/%3E%3Cpath d='M16 44V20h6l10 14 10-14h6v24h-6V31l-10 14-10-14v13z' fill='%23c9a24a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#0a0e13;
-    --ink-2:#0e141b;
-    --panel:#121a23;
-    --panel-2:#16202a;
-    --line:rgba(255,255,255,.075);
-    --line-2:rgba(255,255,255,.13);
-    --gold:#c9a24a;
-    --gold-2:#e2bd72;
-    --txt:#eee9df;
-    --muted:#93a0ad;
-    --green:#4ea87a;
-    --amber:#d6a341;
-    --blue:#5f93cc;
-    --radius:16px;
-    --max:1180px;
+    --ink:#080b0f; --panel:#0f151c; --line:rgba(255,255,255,.09);
+    --gold:#c9a24a; --gold-2:#e2bd72; --txt:#eee9df; --muted:#8f9aa6;
+    --green:#4ea87a; --amber:#d6a341; --blue:#5f93cc;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html,body{height:100%}
   body{
-    margin:0;
-    background:var(--ink);
-    color:var(--txt);
+    margin:0;background:var(--ink);color:var(--txt);overflow:hidden;
     font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
-    font-weight:400;
-    line-height:1.75;
-    -webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
   }
-  body::before{
-    content:"";
-    position:fixed;inset:0;z-index:-2;
-    background:
-      radial-gradient(900px 520px at 85% -8%, rgba(201,162,74,.14), transparent 60%),
-      radial-gradient(760px 460px at 5% 4%, rgba(95,147,204,.10), transparent 62%),
-      linear-gradient(180deg,#0a0e13 0%,#0b1017 45%,#0a0e13 100%);
+  .bar{
+    position:fixed;inset-inline:0;top:0;z-index:20;height:56px;
+    display:flex;align-items:center;gap:12px;padding:0 14px;
+    background:linear-gradient(180deg,rgba(8,11,15,.94),rgba(8,11,15,.55) 70%,transparent);
+    border-bottom:1px solid rgba(255,255,255,.05);
   }
-  body::after{
-    content:"";
-    position:fixed;inset:0;z-index:-1;
-    background-image:
-      linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px);
-    background-size:64px 64px;
-    mask-image:radial-gradient(circle at 50% 20%, #000 20%, transparent 78%);
-    -webkit-mask-image:radial-gradient(circle at 50% 20%, #000 20%, transparent 78%);
+  .mark{
+    width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;
+    border:1px solid rgba(255,255,255,.14);background:linear-gradient(160deg,#1a232e,#0e151d);
+    font-family:"IBM Plex Mono",monospace;font-size:.66rem;color:var(--gold-2);letter-spacing:.06em;
   }
-  a{color:inherit;text-decoration:none}
-  .wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
-  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace;letter-spacing:.02em}
-
-  /* ---------- top bar ---------- */
-  .topbar{
-    position:sticky;top:0;z-index:50;
-    background:rgba(10,14,19,.82);
-    backdrop-filter:blur(14px) saturate(140%);
-    -webkit-backdrop-filter:blur(14px) saturate(140%);
-    border-bottom:1px solid var(--line);
+  .ttl{font-weight:600;font-size:.95rem;line-height:1.1}
+  .ttl small{display:block;font-weight:400;font-size:.68rem;color:var(--muted);margin-top:2px}
+  .spacer{margin-inline-start:auto}
+  .pill{
+    display:flex;align-items:center;gap:7px;font-size:.72rem;color:#cfd8e1;
+    border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:rgba(255,255,255,.03);
   }
-  .topbar-in{
-    max-width:var(--max);margin:0 auto;padding:12px 22px;
-    display:flex;align-items:center;gap:18px;
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(78,168,122,.15);animation:pulse 2.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .ghost{
+    color:#c9d2db;text-decoration:none;font-size:.76rem;border:1px solid var(--line);
+    border-radius:999px;padding:6px 12px;background:rgba(255,255,255,.03);
   }
-  .brand{display:flex;align-items:center;gap:11px;font-weight:600;font-size:1.02rem}
-  .brand-mark{
-    width:36px;height:36px;border-radius:10px;
-    display:grid;place-items:center;
-    background:linear-gradient(160deg,#1a232e,#0e151d);
-    border:1px solid var(--line-2);
-    font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:.8rem;color:var(--gold-2);
-    letter-spacing:.06em;
+  .ghost:active{background:rgba(255,255,255,.09)}
+  #office{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+  .hint{
+    position:fixed;inset-inline:0;bottom:64px;z-index:15;text-align:center;
+    font-size:.72rem;color:#93a0ad;pointer-events:none;transition:opacity .8s;
   }
-  .brand small{display:block;font-weight:400;font-size:.7rem;color:var(--muted);line-height:1.1;margin-top:2px}
-  nav.links{display:flex;gap:22px;margin-inline-start:auto;font-size:.9rem;color:#c3ccd5}
-  nav.links a{opacity:.82;transition:.2s;position:relative;padding:4px 0}
-  nav.links a:hover{opacity:1;color:#fff}
-  .live{
-    display:flex;align-items:center;gap:8px;
-    font-size:.76rem;color:#cbd4dd;
-    border:1px solid var(--line-2);border-radius:999px;padding:6px 12px;
-    background:rgba(255,255,255,.03);white-space:nowrap;
+  .hint.gone{opacity:0}
+  /* ticker */
+  .ticker{
+    position:fixed;inset-inline:0;bottom:0;z-index:18;height:52px;display:flex;align-items:center;
+    background:linear-gradient(180deg,rgba(8,11,15,0),rgba(8,11,15,.92) 55%);
+    border-top:1px solid rgba(255,255,255,.06);overflow:hidden;
   }
-  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(78,168,122,.16);animation:pulse 2.6s infinite}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
-
-  /* ---------- hero ---------- */
-  header.hero{padding:clamp(52px,9vw,104px) 0 0}
-  .eyebrow{
-    display:inline-flex;align-items:center;gap:10px;
-    font-family:"IBM Plex Mono",monospace;font-size:.74rem;letter-spacing:.16em;
-    color:var(--gold-2);text-transform:uppercase;
+  .ticker .lbl{
+    flex:none;display:flex;align-items:center;gap:6px;padding:0 12px;font-size:.7rem;color:var(--gold-2);
+    font-family:"IBM Plex Mono",monospace;letter-spacing:.06em;border-inline-end:1px solid var(--line);
+    background:rgba(8,11,15,.9);height:100%;
   }
-  .eyebrow::before{content:"";width:34px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
-  h1{
-    font-size:clamp(2.6rem,7.4vw,4.9rem);
-    line-height:1.06;margin:18px 0 0;font-weight:700;letter-spacing:-.02em;
-  }
-  h1 em{font-style:normal;color:var(--gold-2)}
-  .lead{
-    max-width:62ch;margin:22px 0 0;font-size:clamp(1rem,2.1vw,1.14rem);
-    color:#c9d2db;font-weight:300;line-height:1.9;
-  }
-  .hero-stats{
-    display:flex;flex-wrap:wrap;gap:14px 34px;margin-top:38px;
-    padding-top:24px;border-top:1px solid var(--line);
-  }
-  .stat b{display:block;font-family:"IBM Plex Mono",monospace;font-size:1.5rem;color:#fff;font-weight:500;line-height:1.2}
-  .stat span{font-size:.78rem;color:var(--muted)}
-  .clock{margin-inline-start:auto;text-align:end;font-size:.78rem;color:var(--muted)}
-  .clock b{display:block;font-family:"IBM Plex Mono",monospace;font-size:1.1rem;color:#dfe6ec;font-weight:500;letter-spacing:.04em}
-
-  /* ---------- section shell ---------- */
-  section{padding:clamp(54px,8vw,88px) 0 0}
-  .sec-head{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:30px}
-  .sec-head h2{
-    font-size:clamp(1.5rem,3.4vw,2.1rem);margin:0;font-weight:600;letter-spacing:-.01em;
-  }
-  .sec-head p{margin:0;color:var(--muted);font-size:.92rem;max-width:52ch;padding-bottom:4px}
-  .sec-num{font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--gold);border:1px solid rgba(201,162,74,.35);border-radius:6px;padding:2px 8px;margin-bottom:8px;display:inline-block}
-
-  /* ---------- rooms ---------- */
-  .rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  .room{
-    position:relative;text-align:start;
-    background:linear-gradient(165deg,var(--panel),var(--ink-2));
-    border:1px solid var(--line);border-radius:var(--radius);
-    padding:20px 20px 18px;cursor:pointer;color:inherit;font:inherit;
-    transition:border-color .25s, transform .25s, background .25s;
-    overflow:hidden;
-  }
-  .room::after{
-    content:"";position:absolute;inset-inline-start:0;top:0;height:100%;width:2px;
-    background:linear-gradient(180deg,transparent,var(--gold),transparent);opacity:0;transition:.25s;
-  }
-  .room:hover{border-color:rgba(201,162,74,.4);transform:translateY(-3px)}
-  .room:hover::after{opacity:1}
-  .room[aria-pressed="true"]{border-color:rgba(201,162,74,.62);background:linear-gradient(165deg,#1a2430,#101821)}
-  .room[aria-pressed="true"]::after{opacity:1}
-  .room-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .room-code{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--muted);letter-spacing:.1em}
-  .room-count{font-size:.74rem;color:#b9c4ce;border:1px solid var(--line-2);border-radius:999px;padding:2px 9px}
-  .room h3{margin:12px 0 4px;font-size:1.06rem;font-weight:600}
-  .room p{margin:0;font-size:.84rem;color:var(--muted);line-height:1.7}
-  .room-bar{margin-top:14px;height:2px;border-radius:2px;background:rgba(255,255,255,.07);overflow:hidden}
-  .room-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),rgba(201,162,74,.25))}
-
-  /* ---------- team ---------- */
-  .dept{margin-bottom:42px;scroll-margin-top:90px}
-  .dept-head{display:flex;align-items:baseline;gap:14px;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-  .dept-head h3{margin:0;font-size:1.12rem;font-weight:600}
-  .dept-head span{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--muted)}
-  .dept-head .room-tag{margin-inline-start:auto;font-size:.74rem;color:var(--gold-2);border:1px solid rgba(201,162,74,.3);border-radius:999px;padding:2px 10px}
-  .staff{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .track{display:flex;gap:0;white-space:nowrap;animation:slide 64s linear infinite;will-change:transform}
+  .track:hover{animation-play-state:paused}
+  @keyframes slide{from{transform:translateX(0)}to{transform:translateX(50%)}}
+  .item{display:inline-flex;align-items:center;gap:8px;padding:0 20px;font-size:.76rem;color:#c6d0da}
+  .item b{color:var(--gold-2);font-family:"IBM Plex Mono",monospace;font-size:.7rem;font-weight:500}
+  .item i{width:6px;height:6px;border-radius:50%;display:inline-block}
+  /* card */
   .card{
-    background:linear-gradient(168deg,var(--panel),var(--ink-2));
-    border:1px solid var(--line);border-radius:var(--radius);
-    padding:18px;display:flex;flex-direction:column;gap:12px;
-    transition:border-color .25s, transform .25s;
+    position:fixed;z-index:30;inset-inline:14px;bottom:66px;max-width:420px;
+    background:linear-gradient(170deg,#141c25,#0d1319);border:1px solid rgba(255,255,255,.13);
+    border-radius:16px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.55);
+    transform:translateY(12px);opacity:0;pointer-events:none;transition:.22s ease;
   }
-  .card:hover{border-color:rgba(255,255,255,.16);transform:translateY(-2px)}
-  .card-top{display:flex;align-items:center;gap:12px}
-  .avatar{
-    width:42px;height:42px;border-radius:12px;flex:none;
-    display:grid;place-items:center;
-    font-family:"IBM Plex Mono",monospace;font-size:.82rem;font-weight:500;
-    border:1px solid var(--line-2);
-    background:radial-gradient(circle at 30% 25%, rgba(201,162,74,.22), rgba(255,255,255,.03));
-    color:var(--gold-2);
+  .card.on{transform:none;opacity:1;pointer-events:auto}
+  .card .top{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+  .card .av{
+    width:40px;height:40px;border-radius:11px;display:grid;place-items:center;flex:none;
+    border:1px solid rgba(255,255,255,.15);font-family:"IBM Plex Mono",monospace;font-size:.68rem;color:var(--gold-2);
+    background:radial-gradient(circle at 30% 25%,rgba(201,162,74,.22),rgba(255,255,255,.03));
   }
-  .who b{display:block;font-size:.98rem;font-weight:600;line-height:1.35}
-  .who span{font-size:.73rem;color:var(--muted);font-family:"IBM Plex Mono",monospace;letter-spacing:.05em}
-  .owns{margin:0;font-size:.87rem;color:#c2ccd6;line-height:1.8}
-  .status{
-    margin-top:auto;display:flex;gap:9px;align-items:flex-start;
-    font-size:.8rem;color:#cfd8e1;
-    border-top:1px solid var(--line);padding-top:11px;
+  .card h3{margin:0;font-size:1rem;font-weight:600}
+  .card .id{font-family:"IBM Plex Mono",monospace;font-size:.68rem;color:var(--muted);letter-spacing:.05em}
+  .card p{margin:0;font-size:.85rem;line-height:1.8;color:#c2ccd6}
+  .card .st{
+    display:flex;gap:8px;align-items:flex-start;margin-top:11px;padding-top:10px;
+    border-top:1px solid var(--line);font-size:.8rem;color:#d3dbe3;
   }
-  .status .dot{margin-top:7px;flex:none}
-  .s-work .dot{background:var(--green);box-shadow:0 0 0 3px rgba(78,168,122,.15)}
-  .s-gate .dot{background:var(--amber);box-shadow:0 0 0 3px rgba(214,163,65,.15)}
-  .s-wait .dot{background:var(--blue);box-shadow:0 0 0 3px rgba(95,147,204,.15)}
-  .s-ready .dot{background:var(--gold-2);box-shadow:0 0 0 3px rgba(226,189,114,.15)}
-  .status em{font-style:normal;color:var(--muted);font-size:.72rem;display:block;font-family:"IBM Plex Mono",monospace;letter-spacing:.04em;margin-bottom:1px}
-
-  /* ---------- pulse ---------- */
-  .pulse{position:relative;padding-inline-start:26px}
-  .pulse::before{content:"";position:absolute;inset-inline-start:5px;top:6px;bottom:6px;width:1px;background:linear-gradient(180deg,rgba(201,162,74,.5),rgba(255,255,255,.07))}
-  .beat{position:relative;padding:0 0 22px}
-  .beat::before{
-    content:"";position:absolute;inset-inline-start:-25px;top:9px;width:9px;height:9px;border-radius:50%;
-    background:var(--ink);border:1px solid var(--gold);box-shadow:0 0 0 3px rgba(201,162,74,.12);
+  .card .st .dot{margin-top:6px;flex:none}
+  .card .st em{font-style:normal;display:block;font-size:.68rem;color:var(--muted);font-family:"IBM Plex Mono",monospace}
+  .card .x{
+    position:absolute;inset-inline-end:10px;top:10px;width:28px;height:28px;border-radius:8px;
+    border:1px solid var(--line);background:rgba(255,255,255,.04);color:#cfd8e1;font-size:.9rem;cursor:pointer;
   }
-  .beat time{font-family:"IBM Plex Mono",monospace;font-size:.74rem;color:var(--gold-2);letter-spacing:.04em}
-  .beat p{margin:3px 0 0;font-size:.9rem;color:#c6d0da;line-height:1.85}
-  .beat p b{color:#fff;font-weight:600}
-
-  /* ---------- footer ---------- */
-  footer{margin-top:clamp(60px,9vw,96px);border-top:1px solid var(--line);padding:30px 0 46px}
-  .foot{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-  .foot p{margin:0;font-size:.8rem;color:var(--muted);max-width:60ch;line-height:1.9}
-  .foot .sig{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:#7f8b96;letter-spacing:.08em}
-
-  .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease, transform .6s ease}
-  .reveal.in{opacity:1;transform:none}
-
-  @media (max-width:900px){
-    .rooms{grid-template-columns:repeat(2,1fr)}
-    nav.links{display:none}
-  }
-  @media (max-width:620px){
-    .rooms{grid-template-columns:1fr}
-    .hero-stats{gap:12px 22px}
-    .clock{margin-inline-start:0;text-align:start;width:100%}
-    .staff{grid-template-columns:1fr}
-    .topbar-in{padding:10px 16px;gap:10px}
-    .brand small{display:none}
-    .live{font-size:.7rem;padding:5px 10px}
-    .wrap{padding:0 16px}
-  }
-  @media (prefers-reduced-motion:reduce){
-    .reveal{opacity:1;transform:none;transition:none}
-    .dot{animation:none}
-  }
+  @media (min-width:760px){ .card{inset-inline:auto;inset-inline-end:20px;bottom:70px} }
+  @media (prefers-reduced-motion:reduce){ .track{animation:none} .dot{animation:none} }
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <div class="topbar-in">
-    <div class="brand">
-      <div class="brand-mark">OSA</div>
-      <div>مقر أوسا<small>الفريق والشغل</small></div>
-    </div>
-    <nav class="links">
-      <a href="#map">خريطة المقر</a>
-      <a href="#team">الفريق</a>
-      <a href="#pulse">نبض المقر</a>
-    </nav>
-    <div class="live"><span class="dot"></span> المقر شغال</div>
-  </div>
+<div class="bar">
+  <div class="mark">OSA</div>
+  <div class="ttl">مقر أوسا<small>المقر الشغال</small></div>
+  <div class="spacer"></div>
+  <div class="pill"><span class="dot"></span> شغال</div>
+  <a class="ghost" href="about/">القائمة</a>
 </div>
 
-<header class="hero">
-  <div class="wrap">
-    <div class="eyebrow">مقر العمل · بنغازي</div>
-    <h1>مقر <em>أوسا</em><br>كل المشاريع تحت سقف واحد</h1>
-    <p class="lead">
-      هنا بيشتغل الفريق اللي بيمسك مشاريعك: تطبيق أوسا كاد، القنوات وإنتاج الفيديو، المتجر الرقمي،
-      صفحة التأشيرات، ونظام حجز الطيران. كل موظف له غرفة، وشغل واضح مكتوب، وحالة بتتحدّث مع كل خطوة
-      بدل ما تسأل «وصلنا فين؟».
-    </p>
-    <div class="hero-stats">
-      <div class="stat"><b>18</b><span>موظف في المقر</span></div>
-      <div class="stat"><b>06</b><span>أقسام</span></div>
-      <div class="stat"><b>07</b><span>خطوط شغل نشطة</span></div>
-      <div class="clock">
-        <span>توقيت المقر</span>
-        <b id="clock">—</b>
-      </div>
-    </div>
+<canvas id="office"></canvas>
+<div class="hint" id="hint">دوس على أي موظف تشوف شغله وحالته</div>
+
+<div class="ticker">
+  <div class="lbl"><span class="dot" style="background:var(--gold-2);box-shadow:none"></span> نبض المقر</div>
+  <div class="track" id="track"></div>
+</div>
+
+<div class="card" id="card">
+  <button class="x" id="closeCard" aria-label="إغلاق">×</button>
+  <div class="top">
+    <div class="av" id="cAv">—</div>
+    <div><h3 id="cName">—</h3><div class="id" id="cId">—</div></div>
   </div>
-</header>
-
-<section id="map">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <span class="sec-num">01 / المبنى</span>
-        <h2>خريطة المقر</h2>
-      </div>
-      <p>ستة أقسام في دور واحد. دوس على أي قسم تشوف اللي جواه واقف فين في شغله.</p>
-    </div>
-
-    <div class="rooms" id="rooms">
-      <button class="room" data-dept="adm" aria-pressed="false">
-        <div class="room-top"><span class="room-code">ROOM 01</span><span class="room-count">3 موظفين</span></div>
-        <h3>الإدارة</h3>
-        <p>توزيع الشغل، مراجعة كل تسليم قبل ما يوصلك، ومتابعة المشاريع والملف الشخصي.</p>
-        <div class="room-bar"><i style="width:100%"></i></div>
-      </button>
-      <button class="room" data-dept="eng" aria-pressed="false">
-        <div class="room-top"><span class="room-code">ROOM 02</span><span class="room-count">3 موظفين</span></div>
-        <h3>الهندسة — أوسا كاد</h3>
-        <p>بناء التطبيق نسخة ورا نسخة، فحص كل نسخة قبل التسليم، والتواصل مع المراجعين.</p>
-        <div class="room-bar"><i style="width:100%"></i></div>
-      </button>
-      <button class="room" data-dept="prd" aria-pressed="false">
-        <div class="room-top"><span class="room-code">ROOM 03</span><span class="room-count">5 موظفين</span></div>
-        <h3>الإنتاج</h3>
-        <p>حلقات، شورتس، سكربتات، وملخصات أفلام: من الفكرة لحد الفيديو المجدول على القناة.</p>
-        <div class="room-bar"><i style="width:100%"></i></div>
-      </button>
-      <button class="room" data-dept="pub" aria-pressed="false">
-        <div class="room-top"><span class="room-code">ROOM 04</span><span class="room-count">2 موظفين</span></div>
-        <h3>النشر والسوشيال</h3>
-        <p>بروفايلك، الجروبات، ومنصات أوسا كاد الاجتماعية — نشر وردّ ومتابعة يومية.</p>
-        <div class="room-bar"><i style="width:100%"></i></div>
-      </button>
-      <button class="room" data-dept="str" aria-pressed="false">
-        <div class="room-top"><span class="room-code">ROOM 05</span><span class="room-count">2 موظفين</span></div>
-        <h3>المتجر والمنتجات</h3>
-        <p>كتالوج دكان للمنتجات والخدمات الرقمية، وتطبيق تعديل الصور OSA Preset.</p>
-        <div class="room-bar"><i style="width:100%"></i></div>
-      </button>
-      <button class="room" data-dept="trv" aria-pressed="false">
-        <div class="room-top"><span class="room-code">ROOM 06</span><span class="room-count">3 موظفين</span></div>
-        <h3>السفر والتأشيرات</h3>
-        <p>تأشيرات البحرين، متابعة أسعار المنافسين، ونظام حجز الطيران للخالد ترافيل.</p>
-        <div class="room-bar"><i style="width:100%"></i></div>
-      </button>
-    </div>
-  </div>
-</section>
-
-<section id="team">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <span class="sec-num">02 / الفريق</span>
-        <h2>مين بيشتغل على إيه</h2>
-      </div>
-      <p>لكل موظف مسؤولية محددة وحالة واحدة واضحة: شغال، في الفحص، مستني قرار، أو جاهز للتسليم.</p>
-    </div>
-
-    <!-- ===== ADMIN ===== -->
-    <div class="dept" data-dept="adm">
-      <div class="dept-head">
-        <h3>الإدارة</h3>
-        <span>ROOM 01</span>
-        <span class="room-tag">3 موظفين</span>
-      </div>
-      <div class="staff">
-        <article class="card reveal">
-          <div class="card-top">
-            <div class="avatar">ADM</div>
-            <div class="who"><b>مدير المقر</b><span>HQ-ADM-01</span></div>
-          </div>
-          <p class="owns">بيرتّب أولويات اليوم، بيوزّع الشغل على الأقسام، وبيراجع كل حاجة قبل ما توصلك. أي تعارض بين قسمين بيتحلّ من المكتب ده.</p>
-          <div class="status s-work"><span class="dot"></span><div><em>الحالة دلوقتي</em>بيراجع تسليمات النهاردة ويستلم تعديلاتك الجديدة ويحوّلها للأقسام.</div></div>
-        </article>
-        <article class="card reveal">
-          <div class="card-top">
-            <div class="avatar">ADM</div>
-            <div class="who"><b>مسؤول متابعة المشاريع</b><span>HQ-ADM-02</span></div>
-          </div>
-          <p class="owns">بيحدّث لوحة متابعة المشاريع كل صباح، وبيجهّز التقرير الأسبوعي اللي بيبيّن كل خط شغل وصل لفين وإيه المتأخر.</p>
-          <div class="status s-work"><span class="dot"></span><div><em>الحالة دلوقتي</em>التحديث اليومي ماشي، والتقرير الأسبوعي بيتبني يوم الأحد.</div></div>
-        </article>
-        <article class="card reveal">
-          <div class="card-top">
-            <div class="avatar">ADM</div>
-            <div class="who"><b>مسؤول مكتب التوظيف</b><span>HQ-ADM-03</span></div>
-          </div>
-          <p class="owns">بيجهّز السيرة الذاتية العربية والإنجليزية، وبيقدّم على وظايف الخارج، وبيتابع الردود ويجهّزك لكل مقابلة.</p>
-          <div class="status s-wait"><span class="dot"></span><div><em>الحالة دلوقتي</em>تقديمات مفتوحة، ومستني ردود الشركات.</div></div>
-        </article>
-      </div>
-    </div>
-
-    <!-- ===== ENGINEERING ===== -->
-    <div class="dept" data-dept="eng">
-      <div class="dept-head">
-        <h3>الهندسة — أوسا كاد</h3>
-        <span>ROOM 02</span>
-        <span class="room-tag">3 موظفين</span>
-      </div>
-      <div class="staff">
-        <article class="card reveal">
-          <div class="card-top">
-            <div class="avatar">ENG</div>
-            <div class="who"><b>مهندس أوسا كاد</b><span>HQ-ENG-01</span></div>
-          </div>
-          <p class="owns">بيبني نسخ التطبيق: أدوات الرسم والقياس، طباعة PDF بمقاس ثابت، تصدير DXF، القوائم العربية، والقوالب الجاهزة للمشروع.</p>
-          <div class="status s-gate"><span class="dot"></span><div><em>الحالة دلوقتي</em>نسخة 0.31.101 جاهزة، وماشية في الفحص النهائي قبل التسليم.</div></div>
-        </article>
-        <article class="card reveal">
-          <div class="card-top">
-            <div class="avatar">ENG</div>
-            <div class="who"><b>مسؤول بوابة الفحص</b><span>HQ-ENG-02</span></div>
-          </div>
-          <p class="owns">بيشغّل دورة فحص كاملة لكل نسخة (262 اختبار) من ملف نضيف، وبيوقف أي نسخة فيها عيب قبل ما توصلك.</p>
-          <div class="status s-gate"><span class="dot"></span><div><em>الحالة دلوقتي</em>دورة فحص شغالة دلوقتي على آخر نسخة.</div></div>
-        </article>
-        <article class="card reveal">
-          <div class="card-top">
-            <div class="avatar">ENG</div>
-            <div class="who"><b>مسؤول علاقات المراجعين</b><span>HQ-ENG-03</span></div>
-          </div>
-          <p class="owns">بيجهّز قائمة مهندسين وصنّاع محتوى عرب في الرسم والمساحة يعرّفوا الناس بالتطبيق، وبيكتب رسالة التعريف لكل واحد.</p>
-          <div class="status s-work"><span class="dot"></span><div><em>الحالة دلوقتي</em>القائمة تحت التحضير، والرسالة بتتظبط قبل أي تواصل.</div></div>
-        </article>
-      </div>
-    </div>
-
-    <!-- ===== PRODUCTION ===== -->
-    <div class="dept" data-dept="prd">
-      <div class="dept-head">
-        <h3>الإنتاج</h3>
-        <span>ROOM 03</span>
-        <span class="room-tag">5 موظفين</span>
-      </div>
-      <div class="staff">
-        <article class="card reveal">
-          <div class="card-top">
-            <div class="avatar">PRD</div>
-            <div class="who"><b>منتج «تعالى نشوف»</b><span>HQ-PRD-01</span></div>
-          </div>
-          <p class="owns">قناة الحلقات الوثائقية: بحث ومصادر، سكربت، تعليق صوتي، مونتاج بلوجو القناة، وجدولة النشر.</p>
-          <div class="status s-work"><span class="dot"></span><div><em>الحالة دلوقتي</em>حلقة سان فرانسيسكو 1906 مجدولة النهاردة 8 مساءً.</div></div>
-        </article>
-        <article class="card reveal">
-          <div class="card-top">
-            <div class="avatar">PRD</div>
-            <div class="who"><b>مدير القنوات الجديدة</b><span>HQ-PRD-02</span></div>
-          </div>
-          <p class="owns">بياخد القنوات العشر الجديدة واحدة واحدة: هوية، محتوى أول، وربط كل قناة بمحتواها من غير تكرار.</p>
-          <div class="status s-work"><span class="dot"></span><div><em>الحالة دلوقتي</em>بيجهّز محتوى الدفعة الجديدة ومواعيد النشر.</div></div>
-        </article>
-        <article class="card reveal">
-          <div class="card-top">
-            <div class="avatar">PRD</div>
-            <div class="who"><b>خط الشورتس اليومي</b><span>HQ-PRD-03</span></div>
-          </div>
-          <p class="owns">شورتس يومية لكل قناة: قصّة قصيرة، هاشتاجات، ومونتاج سريع — الشورت كدعاية للحلقة الطويلة.</p>
-          <div class="status s-work"><span class="dot"></span><div><em>الحالة دلوقتي</em>شغال على دفعة النهاردة.</div></div>
-        </article>
-        <article class="card reveal">
-          <div class="card-top">
-            <div class="avatar">PRD</div>
-            <div class="who"><b>كاتب الحلقات</b><span>HQ-PRD-04</span></div>
-          </div>
-          <p class="owns">بيكتب سكربتات الحلقات الطويلة من قائمة مواضيع جاهزة (500 موضوع) على خطين كتابة بالتوازي.</p>
-          <div class="status s-work"><span class="dot"></span><div><em>الحالة دلوقتي</em>خطين كتابة شغالين بالتوازي.</div></div>
-        </article>
-        <article class="card reveal">
-          <div class="card-top">
-            <div class="avatar">PRD</div>
-            <div class="who"><b>منتج ملخصات الأفلام</b><span>HQ-PRD-05</span></div>
-          </div>
-          <p class="owns">قناة «فيلم في الكبسولة»: بيختار أفلام مسموح بإعادة استخدامها، ويكتب تعليق مصري كوميدي، ويطلع الحلقة كاملة.</p>
-          <div class="status s-work"><span class="dot"></span><div><em>الحالة دلوقتي</em>شغال على الحلقة الجاية من قائمة المصادر المسموحة.</div></div>
-        </article>
-      </div>
-    </div>
-
-    <!-- ===== PUBLISHING ===== -->
-    <div class="dept" data-dept="pub">
-      <div class="dept-head">
-        <h3>النشر والسوشيال</h3>
-        <span>ROOM 04</span>
-        <span class="room-tag">2 موظفين</span>
-      </div>
-      <div class="staff">
-        <article class="card reveal">
-          <div class="card-top">
-            <div class="avatar">PUB</div>
-            <div class="who"><b>مسؤول حسابات التواصل</b><span>HQ-PUB-01</span></div>
-          </div>
-          <p class="owns">بينشر على بروفايلك، بيرد على التعليقات، بيشارك في جروبات الهندسة والبرامج، وبيتابع نظام المحتوى اليومي والترندات.</p>
-          <div class="status s-work"><span class="dot"></span><div><em>الحالة دلوقتي</em>شغل يومي على البروفايل والجروبات، ومنشورات الترند.</div></div>
-        </article>
-        <article class="card reveal">
-          <div class="card-top">
-            <div class="avatar">PUB</div>
-            <div class="who"><b>مسؤول حضور أوسا كاد</b><span>HQ-PUB-02</span></div>
-          </div>
-          <p class="owns">بيفتح حسابات التطبيق على المنصات الاجتماعية، بيجهّز المحتوى المناسب لكل منصة، وبيتابع التفاعل.</p>
-          <div class="status s-work"><span class="dot"></span><div><em>الحالة دلوقتي</em>الحسابات بتتفتح واحدة واحدة، وأول محتوى تعريف بالتطبيق بيتجهّز.</div></div>
-        </article>
-      </div>
-    </div>
-
-    <!-- ===== STORE ===== -->
-    <div class="dept" data-dept="str">
-      <div class="dept-head">
-        <h3>المتجر والمنتجات</h3>
-        <span>ROOM 05</span>
-        <span class="room-tag">2 موظفين</span>
-      </div>
-      <div class="staff">
-        <article class="card reveal">
-          <div class="card-top">
-            <div class="avatar">STR</div>
-            <div class="who"><b>مدير المتجر</b><span>HQ-STR-01</span></div>
-          </div>
-          <p class="owns">بيمسك كتالوج «دكان»: المنتجات الرقمية والخدمات، الأسعار، ووصف كل صنف — وبيوسّع الكتالوج قسم ورا قسم.</p>
-          <div class="status s-work"><span class="dot"></span><div><em>الحالة دلوقتي</em>الكتالوج شغال وبيتمدد على أقسام جديدة.</div></div>
-        </article>
-        <article class="card reveal">
-          <div class="card-top">
-            <div class="avatar">STR</div>
-            <div class="who"><b>مهندس تطبيق الصور</b><span>HQ-STR-02</span></div>
-          </div>
-          <p class="owns">بيطوّر OSA Preset: تطبيق تعديل صور احترافي بيشتغل أوفلاين على أندرويد، بأدوات ألوان ومنحنيات وتأثيرات ومقارنة قبل/بعد.</p>
-          <div class="status s-ready"><span class="dot"></span><div><em>الحالة دلوقتي</em>نسخة 0.2 جاهزة للاختبار على الموبايل ومستنية ملاحظاتك.</div></div>
-        </article>
-      </div>
-    </div>
-
-    <!-- ===== TRAVEL ===== -->
-    <div class="dept" data-dept="trv">
-      <div class="dept-head">
-        <h3>السفر والتأشيرات</h3>
-        <span>ROOM 06</span>
-        <span class="room-tag">3 موظفين</span>
-      </div>
-      <div class="staff">
-        <article class="card reveal">
-          <div class="card-top">
-            <div class="avatar">TRV</div>
-            <div class="who"><b>مسؤول التأشيرات</b><span>HQ-TRV-01</span></div>
-          </div>
-          <p class="owns">بيدير صفحة تأشيرات البحرين: المنشورات، ردود العملاء على واتساب، وشرح الخطوات والمستندات المطلوبة.</p>
-          <div class="status s-work"><span class="dot"></span><div><em>الحالة دلوقتي</em>الصفحة شغالة والخدمة متاحة، والردود بتتظبط كل يوم.</div></div>
-        </article>
-        <article class="card reveal">
-          <div class="card-top">
-            <div class="avatar">TRV</div>
-            <div class="who"><b>محلل المنافسين</b><span>HQ-TRV-02</span></div>
-          </div>
-          <p class="owns">بيتابع أسعار عروض التأشيرات عند المنافسين مرتين في الأسبوع، ويسجّل كل عرض بمصدره وتاريخ فحصه في شيت المقارنة.</p>
-          <div class="status s-work"><span class="dot"></span><div><em>الحالة دلوقتي</em>فحص دوري شغال، والتقرير بيطلع يوم الأحد.</div></div>
-        </article>
-        <article class="card reveal">
-          <div class="card-top">
-            <div class="avatar">TRV</div>
-            <div class="who"><b>مسؤول نظام حجز الطيران</b><span>HQ-TRV-03</span></div>
-          </div>
-          <p class="owns">بيجهّز نظام حجز الطيران للخالد ترافيل: تسجيل الطلبات والعروض، والطريق لربط الأسعار الحية.</p>
-          <div class="status s-wait"><span class="dot"></span><div><em>الحالة دلوقتي</em>النسخة اليدوية جاهزة، وربط الأسعار الحية مستني موافقتك.</div></div>
-        </article>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="pulse">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <span class="sec-num">03 / النهاردة</span>
-        <h2>نبض المقر</h2>
-      </div>
-      <p>آخر اللي حصل في المقر، بالساعة. القائمة دي بتتغيّر مع كل شغل جديد.</p>
-    </div>
-
-    <div class="pulse">
-      <div class="beat reveal">
-        <time>15:01</time>
-        <p><b>الهندسة:</b> اتصلّح عيب أيقونة البلوك اللي كانت خارجة بره شريط الأدوات، والنسخة اتبنت من تاني ودخلت الفحص من أول وجديد.</p>
-      </div>
-      <div class="beat reveal">
-        <time>14:37</time>
-        <p><b>النشر:</b> قائمة «شرح أوسا كاد» بقت فيها 9 من 10 فيديوهات، والخامس مستني تحديث المنصة نفسها.</p>
-      </div>
-      <div class="beat reveal">
-        <time>14:13</time>
-        <p><b>الإنتاج:</b> حلقة سان فرانسيسكو 1906 اتحجزت النهاردة 8 مساءً على «تعالى نشوف».</p>
-      </div>
-      <div class="beat reveal">
-        <time>14:02</time>
-        <p><b>الإنتاج:</b> العشرة شورتس على قناة أوسا كاد اتحجزوا كلهم، من 10 لحد 14 ديسمبر، 2 الظهر و8 بالليل.</p>
-      </div>
-      <div class="beat reveal">
-        <time>13:50</time>
-        <p><b>الإدارة:</b> استلمنا تعديلات الرسم الجديدة: التحديد والمسح أيقونتين ظاهرين على الشاشة، إدخال المقاس في كل أمر رسم، وأيقونة الزاوية القائمة. اتحوّلت للهندسة وموثّقة كقاعدة لكل النسخ.</p>
-      </div>
-      <div class="beat reveal">
-        <time>13:47</time>
-        <p><b>الإنتاج:</b> 5 فيديوهات من العشرة اتحجزوا للنشر، أولهم بكرة 2 الظهر والتاني 8 بالليل.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap foot">
-    <p>
-      الفريق ده فريق تشغيل رقمي: كل موظف مسؤول عن خط شغل كامل، والقرار النهائي والموافقات كلها لأوسا.
-      الحالات المكتوبة هنا بتتحدّث مع كل تسليم.
-    </p>
-    <div class="sig">OSA HQ · 2026</div>
-  </div>
-</footer>
+  <p id="cOwns">—</p>
+  <div class="st" id="cSt"><span class="dot"></span><div><em>الحالة دلوقتي</em><span id="cStatus">—</span></div></div>
+</div>
 
 <script>
 (function(){
-  // local clock, Tripoli
-  var el = document.getElementById('clock');
-  function tick(){
-    try{
-      el.textContent = new Intl.DateTimeFormat('ar-LY', {
-        timeZone:'Africa/Tripoli', hour:'2-digit', minute:'2-digit', hour12:false
-      }).format(new Date());
-    }catch(e){
-      var d = new Date();
-      el.textContent = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  "use strict";
+
+  /* ---------------- data: real roster and real state ---------------- */
+  var DEPTS = {
+    adm:{name:"الإدارة", color:"#c9a24a", rug:"rgba(201,162,74,.10)"},
+    eng:{name:"الهندسة — أوسا كاد", color:"#5f93cc", rug:"rgba(95,147,204,.11)"},
+    prd:{name:"الإنتاج", color:"#8b7ad6", rug:"rgba(139,122,214,.11)"},
+    pub:{name:"النشر والسوشيال", color:"#4ea87a", rug:"rgba(78,168,122,.11)"},
+    str:{name:"المتجر والمنتجات", color:"#d1864a", rug:"rgba(209,134,74,.11)"},
+    trv:{name:"السفر والتأشيرات", color:"#4fa8a8", rug:"rgba(79,168,168,.11)"}
+  };
+  var ST = {
+    work:{w:"شغال", c:"#4ea87a"},
+    gate:{w:"في الفحص", c:"#d6a341"},
+    wait:{w:"مستني قرار", c:"#5f93cc"},
+    ready:{w:"جاهز للتسليم", c:"#e2bd72"}
+  };
+
+  var STAFF = [
+    {id:"HQ-ADM-01",dept:"adm",name:"مدير المقر",st:"work",status:"بيراجع تسليمات النهاردة ويستلم تعديلاتك الجديدة ويحوّلها للأقسام.",owns:"بيرتّب أولويات اليوم، بيوزّع الشغل على الأقسام، وبيراجع كل حاجة قبل ما توصلك."},
+    {id:"HQ-ADM-02",dept:"adm",name:"متابعة المشاريع",st:"work",status:"التحديث اليومي ماشي، والتقرير الأسبوعي بيتبني يوم الأحد.",owns:"بيحدّث لوحة متابعة المشاريع كل صباح، وبيجهّز التقرير الأسبوعي اللي بيبيّن كل خط شغل وصل لفين."},
+    {id:"HQ-ADM-03",dept:"adm",name:"مكتب التوظيف",st:"wait",status:"تقديمات مفتوحة، ومستني ردود الشركات.",owns:"بيجهّز السيرة الذاتية العربية والإنجليزية، وبيقدّم على وظايف الخارج، وبيتابع الردود."},
+    {id:"HQ-ENG-01",dept:"eng",name:"مهندس أوسا كاد",st:"gate",status:"نسخة 0.31.101 جاهزة، وماشية في الفحص النهائي قبل التسليم.",owns:"بيبني نسخ التطبيق: أدوات الرسم والقياس، طباعة PDF بمقاس ثابت، تصدير DXF، والقوائم العربية."},
+    {id:"HQ-ENG-02",dept:"eng",name:"بوابة الفحص",st:"gate",status:"دورة فحص شغالة دلوقتي على آخر نسخة.",owns:"بيشغّل دورة فحص كاملة لكل نسخة (262 اختبار) من ملف نضيف، وبيوقف أي نسخة فيها عيب قبل ما توصلك."},
+    {id:"HQ-ENG-03",dept:"eng",name:"علاقات المراجعين",st:"work",status:"القائمة تحت التحضير، والرسالة بتتظبط قبل أي تواصل.",owns:"بيجهّز قائمة مهندسين وصنّاع محتوى عرب في الرسم والمساحة يعرّفوا الناس بالتطبيق."},
+    {id:"HQ-PRD-01",dept:"prd",name:"منتج تعالى نشوف",st:"work",status:"حلقة سان فرانسيسكو 1906 مجدولة النهاردة 8 مساءً.",owns:"قناة الحلقات الوثائقية: بحث ومصادر، سكربت، تعليق صوتي، مونتاج بلوجو القناة، وجدولة النشر."},
+    {id:"HQ-PRD-02",dept:"prd",name:"مدير القنوات الجديدة",st:"work",status:"بيجهّز محتوى الدفعة الجديدة ومواعيد النشر.",owns:"بياخد القنوات العشر الجديدة واحدة واحدة: هوية، محتوى أول، وربط كل قناة بمحتواها من غير تكرار."},
+    {id:"HQ-PRD-03",dept:"prd",name:"خط الشورتس",st:"work",status:"شغال على دفعة النهاردة.",owns:"شورتس يومية لكل قناة: قصّة قصيرة، هاشتاجات، ومونتاج سريع."},
+    {id:"HQ-PRD-04",dept:"prd",name:"كاتب الحلقات",st:"work",status:"خطين كتابة شغالين بالتوازي.",owns:"بيكتب سكربتات الحلقات الطويلة من قائمة مواضيع جاهزة (500 موضوع)."},
+    {id:"HQ-PRD-05",dept:"prd",name:"ملخصات الأفلام",st:"work",status:"شغال على الحلقة الجاية من قائمة المصادر المسموحة.",owns:"قناة فيلم في الكبسولة: بيختار أفلام مسموح بإعادة استخدامها، ويكتب تعليق مصري كوميدي."},
+    {id:"HQ-PUB-01",dept:"pub",name:"حسابات التواصل",st:"work",status:"شغل يومي على البروفايل والجروبات، ومنشورات الترند.",owns:"بينشر على بروفايلك، بيرد على التعليقات، بيشارك في جروبات الهندسة والبرامج، وبيتابع الترندات."},
+    {id:"HQ-PUB-02",dept:"pub",name:"حضور أوسا كاد",st:"work",status:"الحسابات بتتفتح واحدة واحدة، وأول محتوى تعريف بيتجهّز.",owns:"بيفتح حسابات التطبيق على المنصات الاجتماعية وبيجهّز المحتوى المناسب لكل منصة."},
+    {id:"HQ-STR-01",dept:"str",name:"مدير المتجر",st:"work",status:"الكتالوج شغال وبيتمدد على أقسام جديدة.",owns:"بيمسك كتالوج دكان: المنتجات الرقمية والخدمات، الأسعار، ووصف كل صنف."},
+    {id:"HQ-STR-02",dept:"str",name:"مهندس تطبيق الصور",st:"ready",status:"نسخة 0.2 جاهزة للاختبار على الموبايل ومستنية ملاحظاتك.",owns:"بيطوّر OSA Preset: تطبيق تعديل صور احترافي بيشتغل أوفلاين على أندرويد."},
+    {id:"HQ-TRV-01",dept:"trv",name:"مسؤول التأشيرات",st:"work",status:"الصفحة شغالة والخدمة متاحة، والردود بتتظبط كل يوم.",owns:"بيدير صفحة تأشيرات البحرين: المنشورات، ردود العملاء على واتساب، وشرح الخطوات والمستندات."},
+    {id:"HQ-TRV-02",dept:"trv",name:"محلل المنافسين",st:"work",status:"فحص دوري شغال، والتقرير بيطلع يوم الأحد.",owns:"بيتابع أسعار عروض التأشيرات عند المنافسين مرتين في الأسبوع ويسجّلها بمصدرها وتاريخ فحصها."},
+    {id:"HQ-TRV-03",dept:"trv",name:"نظام حجز الطيران",st:"wait",status:"النسخة اليدوية جاهزة، وربط الأسعار الحية مستني موافقتك.",owns:"بيجهّز نظام حجز الطيران للخالد ترافيل: تسجيل الطلبات والعروض، والطريق لربط الأسعار الحية."}
+  ];
+
+  /* real events from today, used for the ticker and the room reactions */
+  var EVENTS = [
+    {t:"15:01",dept:"eng",text:"اتصلّح عيب أيقونة البلوك، والنسخة اتبنت تاني ودخلت الفحص من جديد"},
+    {t:"14:37",dept:"pub",text:"قائمة شرح أوسا كاد بقت 9 من 10 فيديوهات، والخامس مستني تحديث المنصة"},
+    {t:"14:13",dept:"prd",text:"حلقة سان فرانسيسكو 1906 اتحجزت النهاردة 8 مساءً على تعالى نشوف"},
+    {t:"14:02",dept:"prd",text:"العشرة شورتس على قناة أوسا كاد اتحجوزا من 10 لـ14 ديسمبر"},
+    {t:"13:50",dept:"adm",text:"تعديلات الرسم الجديدة وصلت الهندسة: أيقونات التحديد والمسح، إدخال المقاس، والزاوية القائمة"},
+    {t:"13:47",dept:"prd",text:"5 فيديوهات من العشرة اتحجزوا للنشر، أولهم بكرة 2 الظهر"}
+  ];
+
+  /* real collaboration, from what the workstreams actually share today */
+  var LINKS = [
+    {a:"HQ-ADM-01", b:"HQ-ENG-01", label:"تعديلات الرسم"},
+    {a:"HQ-ENG-01", b:"HQ-ENG-02", label:"نسخة للفحص"},
+    {a:"HQ-ENG-02", b:"HQ-ADM-01", label:"نتيجة الفحص"}
+  ];
+  /* no meeting is recorded in the real state today, so the floor shows none */
+  var MEETINGS = [];
+
+  /* ---------------- isometric geometry ---------------- */
+  var TW = 70, TH = 35;      // tile size in base px
+  var ROOM = 5, PITCH = 7;   // room size and grid pitch in tiles
+  var WORLD = 3 * PITCH;     // 21 tiles each way
+
+  var canvas = document.getElementById("office");
+  var ctx = canvas.getContext("2d", {alpha:false});
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0, H = 0, scale = 1, offX = 0, offY = 0;
+
+  function proj(x, y){
+    return {
+      x: (x - y) * (TW/2) * scale + offX,
+      y: (x + y) * (TH/2) * scale + offY
+    };
+  }
+
+  function fit(){
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    // world extents in base px
+    var halfW = WORLD * (TW/2);
+    var fullH = WORLD * (TH/2);
+    var availH = H - 88;           // header + ticker
+    var availW = W - 16;
+    scale = Math.min(availW / (halfW*2), availH / (fullH + 96));
+    scale = Math.max(scale, 0.28);
+    offX = W/2;
+    offY = 56 + (availH - fullH*scale)/2 + 18*scale;
+    buildStatic();
+    layoutStaff();
+  }
+
+  /* ---------------- static scene ---------------- */
+  var bg = document.createElement("canvas");
+  var bgc = bg.getContext("2d");
+
+  function tile(x, y, fill, stroke){
+    var a = proj(x, y), b = proj(x+1, y), c = proj(x+1, y+1), d = proj(x, y+1);
+    bgc.beginPath();
+    bgc.moveTo(a.x,a.y); bgc.lineTo(b.x,b.y); bgc.lineTo(c.x,c.y); bgc.lineTo(d.x,d.y);
+    bgc.closePath();
+    if(fill){ bgc.fillStyle = fill; bgc.fill(); }
+    if(stroke){ bgc.strokeStyle = stroke; bgc.lineWidth = 1; bgc.stroke(); }
+  }
+
+  function box(x, y, w, d, h, top, left, right){
+    var p0 = proj(x, y), p1 = proj(x+w, y), p2 = proj(x+w, y+d), p3 = proj(x, y+d);
+    var hh = h * scale;
+    // left face
+    bgc.beginPath();
+    bgc.moveTo(p3.x,p3.y); bgc.lineTo(p2.x,p2.y); bgc.lineTo(p2.x,p2.y-hh); bgc.lineTo(p3.x,p3.y-hh);
+    bgc.closePath(); bgc.fillStyle = left; bgc.fill();
+    // right face
+    bgc.beginPath();
+    bgc.moveTo(p2.x,p2.y); bgc.lineTo(p1.x,p1.y); bgc.lineTo(p1.x,p1.y-hh); bgc.lineTo(p2.x,p2.y-hh);
+    bgc.closePath(); bgc.fillStyle = right; bgc.fill();
+    // top
+    bgc.beginPath();
+    bgc.moveTo(p0.x,p0.y-hh); bgc.lineTo(p1.x,p1.y-hh); bgc.lineTo(p2.x,p2.y-hh); bgc.lineTo(p3.x,p3.y-hh);
+    bgc.closePath(); bgc.fillStyle = top; bgc.fill();
+  }
+
+  function plant(x, y){
+    var p = proj(x, y), r = 9*scale;
+    bgc.beginPath(); bgc.ellipse(p.x, p.y, r*0.9, r*0.45, 0, 0, 7); bgc.fillStyle = "rgba(0,0,0,.35)"; bgc.fill();
+    bgc.beginPath(); bgc.arc(p.x, p.y - 10*scale, r*0.85, 0, 7); bgc.fillStyle = "#2f6b4f"; bgc.fill();
+    bgc.beginPath(); bgc.arc(p.x - r*0.35, p.y - 13*scale, r*0.6, 0, 7); bgc.fillStyle = "#3d8563"; bgc.fill();
+  }
+
+  function desk(x, y){
+    box(x, y, 1.7, 0.85, 0.34, "#2b3742", "#1b242c", "#222d36");
+    // screen
+    box(x+0.15, y+0.12, 0.55, 0.12, 0.30, "#3a4a58", "#1d2730", "#26333d");
+    // chair
+    box(x+0.55, y+0.95, 0.55, 0.5, 0.22, "#39424c", "#20272e", "#2a323a");
+  }
+
+  function roomFrame(x0, y0, dept){
+    var d = DEPTS[dept];
+    for(var i=0;i<ROOM;i++){
+      for(var j=0;j<ROOM;j++){
+        tile(x0+i, y0+j, "rgba(255,255,255,.016)", "rgba(255,255,255,.035)");
+      }
+    }
+    // rug
+    bgc.save();
+    var a = proj(x0+0.25, y0+0.25), b = proj(x0+ROOM-0.25, y0+0.25),
+        c = proj(x0+ROOM-0.25, y0+ROOM-0.25), e = proj(x0+0.25, y0+ROOM-0.25);
+    bgc.beginPath(); bgc.moveTo(a.x,a.y); bgc.lineTo(b.x,b.y); bgc.lineTo(c.x,c.y); bgc.lineTo(e.x,e.y); bgc.closePath();
+    bgc.fillStyle = d.rug; bgc.fill();
+    bgc.strokeStyle = "rgba(255,255,255,.07)"; bgc.lineWidth = 1; bgc.stroke();
+    bgc.restore();
+    // label plate at the back corner
+    var lp = proj(x0 + ROOM/2, y0 + 0.15);
+    var fsz = Math.max(9, Math.round(11.5*scale*1.15));
+    bgc.font = "600 " + fsz + "px 'IBM Plex Sans Arabic',sans-serif";
+    var tw = bgc.measureText(d.name).width;
+    var pad = 8, bh = fsz + 10;
+    bgc.fillStyle = "rgba(8,11,15,.82)";
+    roundRect(bgc, lp.x - tw/2 - pad, lp.y - bh, tw + pad*2, bh, 6);
+    bgc.fill();
+    bgc.strokeStyle = "rgba(255,255,255,.10)"; bgc.stroke();
+    bgc.fillStyle = d.color;
+    bgc.textAlign = "center"; bgc.textBaseline = "middle";
+    bgc.fillText(d.name, lp.x, lp.y - bh/2);
+  }
+
+  function roundRect(c, x, y, w, h, r){
+    c.beginPath();
+    c.moveTo(x+r, y);
+    c.arcTo(x+w, y, x+w, y+h, r);
+    c.arcTo(x+w, y+h, x, y+h, r);
+    c.arcTo(x, y+h, x, y, r);
+    c.arcTo(x, y, x+w, y, r);
+    c.closePath();
+  }
+
+  var ROOMS = [
+    {dept:"adm", c:0, r:0}, {dept:"eng", c:1, r:0}, {dept:"prd", c:2, r:0},
+    {dept:"pub", c:0, r:1}, {dept:"str", c:1, r:1}, {dept:"trv", c:2, r:1}
+  ];
+  function roomOf(dept){
+    for(var i=0;i<ROOMS.length;i++){ if(ROOMS[i].dept === dept) return ROOMS[i]; }
+    return ROOMS[0];
+  }
+
+  function buildStatic(){
+    bg.width = Math.round(W * dpr); bg.height = Math.round(H * dpr);
+    bgc.setTransform(dpr,0,0,dpr,0,0);
+    // background
+    var g = bgc.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,"#0a0e13"); g.addColorStop(.55,"#0b1017"); g.addColorStop(1,"#080b0f");
+    bgc.fillStyle = g; bgc.fillRect(0,0,W,H);
+    // glow
+    var rg = bgc.createRadialGradient(W*0.5, H*0.15, 10, W*0.5, H*0.15, Math.max(W,H)*0.8);
+    rg.addColorStop(0,"rgba(201,162,74,.10)"); rg.addColorStop(1,"rgba(201,162,74,0)");
+    bgc.fillStyle = rg; bgc.fillRect(0,0,W,H);
+
+    // floor grid
+    for(var x=0;x<WORLD;x++){
+      for(var y=0;y<WORLD;y++){
+        tile(x,y,"rgba(255,255,255,.012)","rgba(255,255,255,.028)");
+      }
+    }
+    // rooms
+    ROOMS.forEach(function(rm){
+      roomFrame(rm.c*PITCH, rm.r*PITCH, rm.dept);
+    });
+    // corridor accents
+    bgc.strokeStyle = "rgba(201,162,74,.18)"; bgc.lineWidth = 1.2;
+    var c1 = proj(0, ROOM), c2 = proj(WORLD, ROOM), c3 = proj(0, ROOM+2), c4 = proj(WORLD, ROOM+2);
+    [ [c1,c2], [c3,c4] ].forEach(function(seg){
+      bgc.beginPath(); bgc.moveTo(seg[0].x, seg[0].y); bgc.lineTo(seg[1].x, seg[1].y); bgc.stroke();
+    });
+
+    // furniture per room
+    ROOMS.forEach(function(rm){
+      var x0 = rm.c*PITCH, y0 = rm.r*PITCH;
+      desk(x0+0.5, y0+0.9);
+      desk(x0+2.6, y0+0.9);
+      desk(x0+0.5, y0+2.9);
+      if(rm.dept === "prd") desk(x0+2.6, y0+2.9);
+      // cabinet
+      box(x0+ROOM-1.5, y0+ROOM-1.2, 1.0, 0.6, 0.55, "#2a343e", "#1a2229", "#212b34");
+      plant(x0+0.35, y0+ROOM-0.4);
+      plant(x0+ROOM-0.4, y0+0.35);
+    });
+
+    // meeting table in the corridor crossing
+    box(9.2, 9.2, 2.4, 2.4, 0.3, "#33302a", "#1d1a15", "#26221c");
+    plant(8.4, 9.0); plant(11.9, 12.1);
+  }
+
+  /* ---------------- staff agents ---------------- */
+  var agents = [];
+  function layoutStaff(){
+    agents.length = 0;
+    var byRoom = {};
+    STAFF.forEach(function(s){
+      (byRoom[s.dept] = byRoom[s.dept] || []).push(s);
+    });
+    Object.keys(byRoom).forEach(function(dept){
+      var rm = roomOf(dept), x0 = rm.c*PITCH, y0 = rm.r*PITCH;
+      var spots = [
+        {x:x0+1.35, y:y0+1.05}, {x:x0+3.45, y:y0+1.05},
+        {x:x0+1.35, y:y0+3.05}, {x:x0+3.45, y:y0+3.05},
+        {x:x0+2.4,  y:y0+4.15}
+      ];
+      var waypoints = [
+        {x:x0+2.4, y:y0+2.0},
+        {x:x0+4.3, y:y0+4.2},
+        {x:x0+0.9, y:y0+2.4}
+      ];
+      byRoom[dept].forEach(function(s, i){
+        var home = spots[i % spots.length];
+        agents.push({
+          s:s, dept:dept, color:DEPTS[dept].color,
+          home:home, wp:waypoints[i % waypoints.length],
+          x:home.x, y:home.y, face:1,
+          mode:"sit", timer: 1.2 + Math.random()*6,
+          dur: 6 + Math.random()*14, phase: Math.random()*6.28,
+          bob:0
+        });
+      });
+    });
+  }
+
+  /* ---------------- animation ---------------- */
+  var last = 0, tAcc = 0;
+  function step(now){
+    var dt = Math.min(0.05, (now - last)/1000 || 0.016);
+    last = now;
+    tAcc += dt;
+
+    for(var i=0;i<agents.length;i++){
+      var a = agents[i];
+      a.timer -= dt;
+      if(a.mode === "sit"){
+        a.bob = Math.sin(tAcc*4.2 + a.phase) * 0.7;   // typing
+        if(a.timer <= 0){ startWalk(a, a.wp, 5 + Math.random()*4); }
+      } else if(a.mode === "walk"){
+        var dx = a.to.x - a.x, dy = a.to.y - a.y;
+        var dist = Math.hypot(dx, dy);
+        var stepLen = (a.speed || 1.1) * dt;
+        if(dist <= stepLen || dist < 0.01){
+          a.x = a.to.x; a.y = a.to.y;
+          a.mode = "idle";
+          a.timer = a._visit ? 8 : (2.5 + Math.random()*4);
+          if(a._visit){ a._visit = false; if(a._host){ a._host.paired = true; a._host.timer = a.timer; } }
+          a.bob = 0;
+        } else {
+          a.x += dx/dist*stepLen; a.y += dy/dist*stepLen;
+          a.bob = Math.abs(Math.sin(tAcc*7 + a.phase)) * 1.6;
+          a.face = (dx - dy) >= 0 ? 1 : -1;
+        }
+      } else { // idle
+        a.bob = Math.sin(tAcc*1.6 + a.phase) * 0.5;
+        if(a.timer <= 0){ startWalk(a, a.home, 7 + Math.random()*6); }
+      }
+    }
+    draw();
+    requestAnimationFrame(step);
+  }
+
+  var papers = [];
+  function agentById(id){
+    for(var i=0;i<agents.length;i++){ if(agents[i].s.id === id) return agents[i]; }
+    return null;
+  }
+  function runLink(link){
+    var A = agentById(link.a), B = agentById(link.b);
+    if(!A || !B || B.mode === "walk") return;
+    B._visit = true; B._host = A;
+    B.to = {x:A.home.x + 0.85, y:A.home.y + 0.75};
+    B.mode = "walk"; B.speed = 1.0; B.timer = 14;
+    papers.push({a:B, b:A, t:0});
+  }
+
+  function startWalk(a, to, back){
+    a.mode = "walk"; a.to = to; a.speed = 0.9 + Math.random()*0.5;
+    a.timer = back;
+  }
+
+  var reactions = {}; // dept -> {t, kind}
+
+  function draw(){
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.drawImage(bg, 0, 0);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+
+    // room reactions (real events replay)
+    Object.keys(reactions).forEach(function(k){
+      var r = reactions[k];
+      if(r.t > 0){ drawReaction(k, r); }
+    });
+
+    // work items moving between desks (real hand-offs only)
+    for(var pi=papers.length-1; pi>=0; pi--){
+      var pp = papers[pi];
+      pp.t += 0.016;
+      var u = Math.min(1, pp.t/1.4);
+      var px = pp.a._p.x + (pp.b._p.x - pp.a._p.x)*u;
+      var py = pp.a._p.y + (pp.b._p.y - pp.a._p.y)*u - 14 - Math.sin(u*Math.PI)*16;
+      ctx.globalAlpha = 1 - Math.max(0,(pp.t-1.6)/0.6);
+      ctx.fillStyle = "#e2bd72";
+      ctx.fillRect(px-3.5, py-4.5, 7, 9);
+      ctx.fillStyle = "rgba(0,0,0,.35)";
+      ctx.fillRect(px-2, py-2, 4, 1);
+      ctx.fillRect(px-2, py+0.5, 3, 1);
+      ctx.globalAlpha = 1;
+      if(pp.t > 2.2) papers.splice(pi,1);
+    }
+
+    // depth sort: draw far (small x+y) first
+    var order = agents.slice().sort(function(a,b){ return (a.x+a.y) - (b.x+b.y); });
+    for(var i=0;i<order.length;i++) drawAgent(order[i]);
+
+    // labels on top, in screen space
+    for(var j=0;j<order.length;j++) drawLabel(order[j]);
+  }
+
+  function drawAgent(a){
+    var p = proj(a.x, a.y);
+    var k = Math.max(0.62, Math.min(1.15, scale * 1.35));
+    var h = 30*k, w = 13*k, bob = a.bob*k;
+    // shadow
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y, w*0.72, w*0.34, 0, 0, 7);
+    ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fill();
+    // legs / body
+    var bodyTop = p.y - h + bob;
+    ctx.beginPath();
+    roundRect(ctx, p.x - w/2, bodyTop, w, h*0.72, 4*k);
+    ctx.fillStyle = a.color; ctx.globalAlpha = .92; ctx.fill(); ctx.globalAlpha = 1;
+    // head
+    ctx.beginPath();
+    ctx.arc(p.x, bodyTop - 4.5*k, 4.6*k, 0, 7);
+    ctx.fillStyle = "#e6dccb"; ctx.fill();
+    // hair cap
+    ctx.beginPath();
+    ctx.arc(p.x, bodyTop - 5.4*k, 4.6*k, Math.PI*1.05, Math.PI*1.95);
+    ctx.fillStyle = "rgba(20,20,20,.75)"; ctx.fill();
+    // typing arms
+    if(a.mode === "sit"){
+      ctx.fillStyle = "rgba(255,255,255,.55)";
+      ctx.fillRect(p.x - 5*k, bodyTop + h*0.42 + Math.sin(tAcc*9 + a.phase)*1.2, 2.2*k, 2.2*k);
+      ctx.fillRect(p.x + 3*k, bodyTop + h*0.42 + Math.cos(tAcc*9 + a.phase)*1.2, 2.2*k, 2.2*k);
+    }
+    a._p = p; a._k = k;
+  }
+
+  var WIDE = false;
+  function drawLabel(a){
+    var p = a._p || proj(a.x, a.y), k = a._k || 1;
+    var name = a.s.name, stt = ST[a.s.st];
+    var fs = 10;
+    ctx.font = "600 " + fs + "px 'IBM Plex Sans Arabic',sans-serif";
+    var tw = ctx.measureText(name).width;
+    var stw = 0;
+    if(WIDE){
+      ctx.font = "500 9px 'IBM Plex Sans Arabic',sans-serif";
+      stw = ctx.measureText(stt.w).width + 12;
+    }
+    var dotW = 10;
+    var wTotal = tw + stw + dotW + 12;
+    var bx = p.x - wTotal/2, by = p.y - 30*k - 24;
+    ctx.fillStyle = "rgba(8,11,15,.72)";
+    roundRect(ctx, bx, by, wTotal, 17, 5);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,.09)"; ctx.lineWidth = 1; ctx.stroke();
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    // status dot on the right edge (RTL reading starts here)
+    ctx.beginPath();
+    ctx.arc(bx + wTotal - 7, by + 8.5, 2.6, 0, 7);
+    ctx.fillStyle = stt.c; ctx.fill();
+    ctx.font = "600 " + fs + "px 'IBM Plex Sans Arabic',sans-serif";
+    ctx.fillStyle = "#f0ece3";
+    ctx.fillText(name, bx + wTotal - dotW, by + 9);
+    if(WIDE){
+      ctx.font = "500 9px 'IBM Plex Sans Arabic',sans-serif";
+      ctx.fillStyle = stt.c;
+      ctx.fillText(stt.w, bx + wTotal - dotW - tw - 6, by + 9);
     }
   }
-  tick(); setInterval(tick, 15000);
 
-  // room filter
-  var rooms = Array.prototype.slice.call(document.querySelectorAll('.room'));
-  var depts = Array.prototype.slice.call(document.querySelectorAll('.dept'));
-  rooms.forEach(function(r){
-    r.addEventListener('click', function(){
-      var key = r.getAttribute('data-dept');
-      var active = r.getAttribute('aria-pressed') === 'true';
-      rooms.forEach(function(x){ x.setAttribute('aria-pressed','false'); });
-      if(active){
-        depts.forEach(function(d){ d.style.display=''; });
-        return;
-      }
-      r.setAttribute('aria-pressed','true');
-      depts.forEach(function(d){
-        d.style.display = (d.getAttribute('data-dept') === key) ? '' : 'none';
-      });
-      document.getElementById('team').scrollIntoView({behavior:'smooth', block:'start'});
-    });
-  });
-
-  // reveal on scroll
-  if('IntersectionObserver' in window){
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(en){
-        if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
-      });
-    }, {rootMargin:'0px 0px -8% 0px', threshold:0.08});
-    document.querySelectorAll('.reveal').forEach(function(n){ io.observe(n); });
-  } else {
-    document.querySelectorAll('.reveal').forEach(function(n){ n.classList.add('in'); });
+  function drawReaction(dept, r){
+    var rm = roomOf(dept), x0 = rm.c*PITCH, y0 = rm.r*PITCH;
+    var c = proj(x0 + ROOM/2, y0 + ROOM/2);
+    var p = 1 - r.t / r.dur;             // 0 → 1
+    // room light
+    var alpha = Math.sin(Math.PI * Math.min(1, p*1.6)) * .5;
+    var g = ctx.createRadialGradient(c.x, c.y, 4, c.x, c.y, 150*scale);
+    g.addColorStop(0, "rgba(226,189,114," + (alpha*0.55) + ")");
+    g.addColorStop(1, "rgba(226,189,114,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(c.x, c.y, 150*scale, 80*scale, 0, 0, 7); ctx.fill();
+    // tick + box sliding out toward the corridor
+    var t = Math.min(1, p*1.4);
+    var bx = c.x + (60*scale) * t, by = c.y + (26*scale) * t - Math.sin(t*Math.PI)*18*scale;
+    ctx.globalAlpha = 1 - Math.max(0, (p-0.7)/0.3);
+    ctx.fillStyle = "rgba(226,189,114,.9)";
+    ctx.beginPath(); ctx.arc(bx, by, 4.5, 0, 7); ctx.fill();
+    ctx.strokeStyle = "rgba(226,189,114,.9)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(bx-6, by); ctx.lineTo(bx-2, by+4); ctx.lineTo(bx+6, by-5); ctx.stroke();
+    ctx.globalAlpha = 1;
   }
+
+  /* ---------------- ticker ---------------- */
+  (function buildTicker(){
+    var track = document.getElementById("track");
+    var html = "";
+    var list = EVENTS.concat(EVENTS); // duplicated for a seamless loop
+    list.forEach(function(e){
+      html += '<span class="item"><b>' + e.t + '</b><i style="background:' +
+              (DEPTS[e.dept] ? DEPTS[e.dept].color : "#888") + '"></i>' + e.text + '</span>';
+    });
+    track.innerHTML = html;
+  })();
+
+  /* ---------------- interactions ---------------- */
+  var card = document.getElementById("card");
+  function openCard(a){
+    var s = a.s, stt = ST[s.st];
+    document.getElementById("cAv").textContent = s.id.split("-")[1];
+    document.getElementById("cName").textContent = s.name;
+    document.getElementById("cId").textContent = s.id + " · " + DEPTS[s.dept].name;
+    document.getElementById("cOwns").textContent = s.owns;
+    document.getElementById("cStatus").textContent = s.status;
+    var dot = card.querySelector(".st .dot");
+    dot.style.background = stt.c;
+    dot.style.boxShadow = "0 0 0 3px " + stt.c + "22";
+    card.classList.add("on");
+    document.getElementById("hint").classList.add("gone");
+  }
+  function closeCard(){ card.classList.remove("on"); }
+  document.getElementById("closeCard").addEventListener("click", closeCard);
+
+  canvas.addEventListener("pointerdown", function(ev){
+    var rect = canvas.getBoundingClientRect();
+    var px = ev.clientX - rect.left, py = ev.clientY - rect.top;
+    var best = null, bestD = 1e9;
+    agents.forEach(function(a){
+      var p = a._p; if(!p) return;
+      var d = Math.hypot(p.x - px, (p.y - 16) - py);
+      if(d < bestD){ bestD = d; best = a; }
+    });
+    if(best && bestD < 42){ openCard(best); }
+    else { closeCard(); }
+  }, {passive:true});
+
+  /* ---------------- boot ---------------- */
+  window.addEventListener("resize", function(){ fit(); }, {passive:true});
+  WIDE = window.innerWidth >= 900;
+  fit();
+  requestAnimationFrame(function(){ WIDE = window.innerWidth >= 900; fit(); });
+  window.addEventListener("load", function(){ WIDE = window.innerWidth >= 900; fit(); });
+  requestAnimationFrame(function(t){ last = t; requestAnimationFrame(step); });
+
+  // real hand-offs between the desks that actually share the work
+  var linkIdx = 0;
+  if(LINKS.length){
+    setInterval(function(){
+      runLink(LINKS[linkIdx % LINKS.length]);
+      linkIdx++;
+    }, 11000);
+  }
+
+  // replay today's real events in the rooms, one at a time
+  var idx = 0;
+  setTimeout(function(){
+    if(idx >= EVENTS.length) return;
+    var e = EVENTS[idx++];
+    reactions[e.dept] = {t: 4.2, dur: 4.2};
+    setTimeout(function(){
+      var iv = setInterval(function(){
+        Object.keys(reactions).forEach(function(k){
+          reactions[k].t -= 0.25;
+          if(reactions[k].t <= 0) delete reactions[k];
+        });
+        if(!Object.keys(reactions).length) clearInterval(iv);
+      }, 250);
+      if(idx < EVENTS.length){
+        setTimeout(arguments.callee, 6500);
+      }
+    }, 100);
+  }, 2600);
 })();
 </script>
 </body>
