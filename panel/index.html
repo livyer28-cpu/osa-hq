@@ -41,10 +41,15 @@ td.code button{margin-top:4px}
   <div class="card"><b>توكن جديد</b>
     <input id="nlabel" placeholder="اسم العميل" style="margin-top:6px">
     <div style="display:flex;gap:8px;margin-top:8px">
-      <input id="nlimit" type="number" min="1" max="20" value="2" style="width:110px" title="عدد الأجهزة">
+      <select id="nplan" style="background:#151c24;border:1px solid #26313c;color:var(--ink);border-radius:9px;padding:9px;font:inherit;font-size:.85rem">
+        <option value="yearly">سنة</option>
+        <option value="lifetime">مدى الحياة</option>
+      </select>
+      <input id="nlimit" type="number" min="1" max="20" value="2" style="width:90px" title="عدد الأجهزة">
       <button onclick="createTok()">إصدار</button>
     </div>
     <div class="muted" style="margin-top:6px">عدد الأجهزة المسموح لها. الكود بيفضل ظاهر في صف التوكن تحت، وتقدر تنسخه في أي وقت.</div>
+    <div class="muted" id="planline" style="margin-top:4px"></div>
     <div id="newtok" style="margin-top:8px"></div>
   </div>
   <div class="card"><b>التوكنات</b> <button class="ghost small" onclick="load()">تحديث</button>
@@ -108,13 +113,19 @@ async function load(){
   box.textContent='بيحمّل…';
   var j=await api({action:'list'});
   if(!j.ok){box.textContent=(j.error==='denied')?'الجلسة خلصت، اعمل تحديث للصفحة.':JSON.stringify(j);return j}
+  var plan=j.plan||{};
+  var yr=plan.yearly||{}, lf=plan.lifetime||{};
+  var priceOf=function(t){var p=(t.plan==='lifetime')?lf:yr;return p.egp&&p.usd?(p.egp+' ج / '+p.usd+'$'):(p.label||'—')};
+  el('planline').textContent=(yr.label?('سنة: '+yr.label):'')+(lf.label?(' — '+lf.label):'');
   window.TOKS={};
   var rows=(j.tokens||[]).map(function(t){
     TOKS[t.id]=t;
-    var st=t.expired?'<b style="color:var(--red)">منتهي</b>':(t.revoked?'<span class="muted">موقوف</span>':(t.daysLeft+' يوم'));
+    var life=t.plan==='lifetime';
+    var st=life?'<b>مدى الحياة</b>':(t.expired?'<b style="color:var(--red)">منتهي</b>':(t.revoked?'<span class="muted">موقوف</span>':(t.daysLeft+' يوم')));
+    var renewBtn=life?'':'<button class="small ghost" onclick="act(\'renew\',\''+t.id+'\')">تجديد سنة</button> ';
     var act=t.revoked
       ? '<button class="small ghost" onclick="act(\'unrevoke\',\''+t.id+'\')">تشغيل</button>'
-      : '<button class="small ghost" onclick="act(\'renew\',\''+t.id+'\')">تجديد سنة</button> <button class="small danger" onclick="stopTok(\''+t.id+'\')">إيقاف</button>';
+      : renewBtn+'<button class="small danger" onclick="stopTok(\''+t.id+'\')">إيقاف</button>';
     if((t.devicesUsed||0)>0) act+=' <button class="small ghost" onclick="act(\'release\',\''+t.id+'\')">تحرير الأجهزة</button>';
     var tag=t.upstreamOnly?' <span class="muted">(من اللوحة التانية)</span>':'';
     var codeCell=t.code
@@ -122,14 +133,19 @@ async function load(){
       : '<span class="muted">الكود مش محفوظ</span><button class="small ghost" onclick="rotateCode(\''+t.id+'\')">كود جديد</button>';
     var used=(typeof t.devicesUsed==='number')?t.devicesUsed:0;
     var lim=(typeof t.limit==='number')?t.limit:0;
-    return '<tr><td>'+esc(t.label)+tag+'<span class="idtag">'+t.id+'</span></td><td class="code">'+codeCell+'</td><td>'+used+' من '+lim+'</td><td>'+st+'</td><td>'+act+'</td></tr>';
+    return '<tr><td>'+esc(t.label)+tag+'<span class="idtag">'+t.id+'</span></td><td class="code">'+codeCell+'</td><td class="price" title="'+esc(plan.label||'')+'">'+esc(priceOf(t))+'</td><td>'+used+' من '+lim+'</td><td>'+st+'</td><td>'+act+'</td></tr>';
   }).join('');
-  box.innerHTML='<table><tr><th>العميل</th><th>الكود</th><th>أجهزة</th><th>الباقي</th><th></th></tr>'+rows+'</table><div class="muted" style="margin-top:8px">'+j.total+' توكن</div>';
+  box.innerHTML='<table><tr><th>العميل</th><th>الكود</th><th>السعر</th><th>أجهزة</th><th>الباقي</th><th></th></tr>'+rows+'</table><div class="muted" style="margin-top:8px">'+j.total+' توكن</div>';
   var st=j.stats||{};
   var win=st.onlineWindowMinutes||15;
+  var rev=st.expectedRevenue||{};
+  var revLine=(rev.egp!=null?rev.egp+' جنيه':'')+(rev.usd!=null?(rev.egp!=null?' أو ':'')+rev.usd+' دولار':'');
   el('stats').innerHTML='<div class="tiles">'
+    +'<div class="tile"><div class="n">'+(st.yearlyActive||0)+'</div><div class="t">أكواد سنة شغّالة</div></div>'
+    +'<div class="tile"><div class="n">'+(st.lifetimeActive||0)+'</div><div class="t">أكواد مدى الحياة</div></div>'
     +'<div class="tile"><div class="n">'+(st.devicesActivated||0)+'</div><div class="t">أجهزة مفعّلة على أكواد شغّالة</div></div>'
     +'<div class="tile"><div class="n">'+(st.devicesOnline||0)+'</div><div class="t">متصل دلوقتي</div><div class="t">متصل = الخدمة سمعت من الجهاز في آخر '+win+' دقيقة. الجهاز المفعّل اللي مش بيفتح التطبيق مش بيتحسب هنا.</div></div>'
+    +'<div class="tile"><div class="n">'+esc(revLine||'—')+'</div><div class="t">الإيراد المتوقع</div><div class="t">سنة: '+((rev.yearly&&rev.yearly.count)||0)+' كود = '+((rev.yearly&&rev.yearly.egp)||0)+' ج. مدى الحياة: '+((rev.lifetime&&rev.lifetime.count)||0)+' كود = '+((rev.lifetime&&rev.lifetime.usd)||0)+' $. الحساب على الأكواد الشغّالة بس.</div></div>'
     +'</div>';
   return j;
 }
@@ -168,8 +184,8 @@ async function act(action,id){
   load();
 }
 async function createTok(){
-  var label=el('nlabel').value.trim(), limit=Number(el('nlimit').value||2);
-  var j=await api({action:'create',label:label,limit:limit});
+  var label=el('nlabel').value.trim(), limit=Number(el('nlimit').value||2), plan=el('nplan').value;
+  var j=await api({action:'create',label:label,limit:limit,plan:plan});
   var box=el('newtok');
   if(!j.ok){box.innerHTML='<div class="bad">'+esc(j.message||j.error||'فشل')+'</div>';return}
   var up=(j.upstream==='applied')?'اتسجل على الخدمتين.':(j.upstream==='failed'?'الخدمة التانية ما ردتش، هيتظبط مع أول تجديد.':'');
