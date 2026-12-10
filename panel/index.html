@@ -93,16 +93,25 @@ async function load(){
   var j=await api({action:'list'});
   var box=el('list');
   if(!j.ok){box.textContent=(j.error==='denied')?'الجلسة خلصت، اعمل تحديث للصفحة.':JSON.stringify(j);return}
+  window.TOKS={};
   var rows=(j.tokens||[]).map(function(t){
+    TOKS[t.id]=t;
     var st=t.expired?'<b style="color:var(--red)">منتهي</b>':(t.revoked?'<span class="muted">موقوف</span>':(t.daysLeft+' يوم'));
     var act=t.revoked
       ? '<button class="small ghost" onclick="act(\'unrevoke\',\''+t.id+'\')">تشغيل</button>'
-      : '<button class="small ghost" onclick="act(\'renew\',\''+t.id+'\')">تجديد سنة</button> <button class="small danger" onclick="act(\'revoke\',\''+t.id+'\')">إيقاف</button>';
+      : '<button class="small ghost" onclick="act(\'renew\',\''+t.id+'\')">تجديد سنة</button> <button class="small danger" onclick="stopTok(\''+t.id+'\')">إيقاف</button>';
     if((t.devicesUsed||0)>0) act+=' <button class="small ghost" onclick="act(\'release\',\''+t.id+'\')">تحرير الأجهزة</button>';
     var tag=t.upstreamOnly?' <span class="muted">(من اللوحة التانية)</span>':'';
     return '<tr><td>'+esc(t.label)+tag+'</td><td><code>'+t.id+'</code></td><td>'+(t.devicesUsed||0)+'/'+t.limit+'</td><td>'+st+'</td><td>'+act+'</td></tr>';
   }).join('');
   box.innerHTML='<table><tr><th>العميل</th><th>الكود</th><th>أجهزة</th><th>الباقي</th><th></th></tr>'+rows+'</table><div class="muted" style="margin-top:8px">'+j.total+' توكن</div>';
+}
+function stopTok(id){
+  var t=window.TOKS&&TOKS[id]?TOKS[id]:{};
+  var name=t.label||'بدون اسم';
+  var msg='إيقاف توكن "'+name+'" ('+id+')؟\nهيتوقف على الخدمتين، والتطبيق عند العميل هيرفضه.';
+  if(!confirm(msg))return;
+  act('revoke',id);
 }
 async function act(action,id){
   var j=await api({action:action,id:id});
