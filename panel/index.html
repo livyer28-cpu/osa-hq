@@ -44,7 +44,7 @@ td.code button{margin-top:4px}
       <input id="nlimit" type="number" min="1" max="20" value="2" style="width:110px" title="عدد الأجهزة">
       <button onclick="createTok()">إصدار</button>
     </div>
-    <div class="muted" style="margin-top:6px">عدد الأجهزة المسموح لها. الكود بيظهر مرة واحدة بس، انسخه وقتها.</div>
+    <div class="muted" style="margin-top:6px">عدد الأجهزة المسموح لها. الكود بيفضل ظاهر في صف التوكن تحت، وتقدر تنسخه في أي وقت.</div>
     <div id="newtok" style="margin-top:8px"></div>
   </div>
   <div class="card"><b>التوكنات</b> <button class="ghost small" onclick="load()">تحديث</button>
@@ -165,7 +165,7 @@ async function createTok(){
   var box=el('newtok');
   if(!j.ok){box.innerHTML='<div class="bad">'+esc(j.message||j.error||'فشل')+'</div>';return}
   var up=(j.upstream==='applied')?'اتسجل على الخدمتين.':(j.upstream==='failed'?'الخدمة التانية ما ردتش، هيتظبط مع أول تجديد.':'');
-  box.innerHTML='<div style="background:#151c24;border:1px solid #26313c;border-radius:9px;padding:10px"><div class="muted">كود العميل '+esc(j.label)+' (مرة واحدة بس):</div><code style="font-size:.95rem;margin-top:6px;display:block">'+esc(j.token)+'</code><div class="muted" style="margin-top:6px">'+esc(up)+'</div><button class="ghost small" onclick="copyTok(\''+esc(j.token)+'\')">نسخ</button></div>';
+  box.innerHTML='<div style="background:#151c24;border:1px solid #26313c;border-radius:9px;padding:10px"><div class="muted">كود العميل '+esc(j.label)+':</div><code style="font-size:.95rem;margin-top:6px;display:block">'+esc(j.token)+'</code><div class="muted" style="margin-top:6px">'+esc(up)+'</div><button class="ghost small" onclick="copyTok(\''+esc(j.token)+'\')">نسخ</button></div>';
   el('nlabel').value=''; load();
 }
 function copyTok(t){if(navigator.clipboard)navigator.clipboard.writeText(t);el('newtok').querySelector('button').textContent='اتنسخ'}
