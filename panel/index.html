@@ -24,6 +24,10 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.74rem;directio
 td.code code{white-space:normal;word-break:break-all;font-size:.72rem}
 td.code button{margin-top:4px}
 .idtag{color:var(--dim);font-size:.68rem;font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;display:block}
+.tiles{display:flex;gap:10px;flex-wrap:wrap}
+.tile{flex:1 1 150px;background:#151c24;border:1px solid #26313c;border-radius:10px;padding:10px}
+.tile .n{font-size:1.5rem;font-weight:700;line-height:1.1}
+.tile .t{font-size:.78rem;color:var(--dim);margin-top:2px}
 [hidden]{display:none!important}
 </style></head><body>
 <h1>لوحة مفاتيح التراخيص</h1>
@@ -33,6 +37,7 @@ td.code button{margin-top:4px}
 <div id="gate" class="card" hidden></div>
 
 <div id="app" hidden>
+  <div class="card" id="stats"></div>
   <div class="card"><b>توكن جديد</b>
     <input id="nlabel" placeholder="اسم العميل" style="margin-top:6px">
     <div style="display:flex;gap:8px;margin-top:8px">
@@ -113,6 +118,12 @@ async function load(){
     return '<tr><td>'+esc(t.label)+tag+'<span class="idtag">'+t.id+'</span></td><td class="code">'+codeCell+'</td><td>'+used+' من '+lim+'</td><td>'+st+'</td><td>'+act+'</td></tr>';
   }).join('');
   box.innerHTML='<table><tr><th>العميل</th><th>الكود</th><th>أجهزة</th><th>الباقي</th><th></th></tr>'+rows+'</table><div class="muted" style="margin-top:8px">'+j.total+' توكن</div>';
+  var st=j.stats||{};
+  var win=st.onlineWindowMinutes||15;
+  el('stats').innerHTML='<div class="tiles">'
+    +'<div class="tile"><div class="n">'+(st.devicesActivated||0)+'</div><div class="t">أجهزة مفعّلة على أكواد شغّالة</div></div>'
+    +'<div class="tile"><div class="n">'+(st.devicesOnline||0)+'</div><div class="t">متصل دلوقتي</div><div class="t">متصل = الخدمة سمعت من الجهاز في آخر '+win+' دقيقة. الجهاز المفعّل اللي مش بيفتح التطبيق مش بيتحسب هنا.</div></div>'
+    +'</div>';
 }
 function copyCode(id){
   var t=window.TOKS&&TOKS[id]?TOKS[id]:{};
