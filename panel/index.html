@@ -76,7 +76,13 @@ function show(){el('gate').hidden=true;el('app').hidden=false}
 async function boot(){
   var st={}; try{var r=await fetch(API+'/admin/status');st=await r.json()}catch(e){}
   var s=sess();
-  if(s&&s.token){var j=await api({action:'stats'});if(j.ok){show();load();audit();return}setSess(null)}
+  if(s&&s.token){
+    show();
+    var j=await load();
+    if(j&&j.ok){audit();return}
+    setSess(null);
+    el('app').hidden=true;
+  }
   el('gate').hidden=false;
   if(st.claimed){
     el('gate').innerHTML='<b>دخول</b><div class="muted" style="margin-top:4px">اكتب مفتاح الإدارة مرة واحدة على الجهاز ده.</div><input id="k" type="password" placeholder="مفتاح الإدارة" autocomplete="current-password"><button onclick="login()">دخول</button><div id="msg" class="bad"></div>';
@@ -98,9 +104,10 @@ async function claim(){
 }
 async function logout(){await post('/admin/logout',{},true);setSess(null);location.reload()}
 async function load(){
-  var j=await api({action:'list'});
   var box=el('list');
-  if(!j.ok){box.textContent=(j.error==='denied')?'الجلسة خلصت، اعمل تحديث للصفحة.':JSON.stringify(j);return}
+  box.textContent='بيحمّل…';
+  var j=await api({action:'list'});
+  if(!j.ok){box.textContent=(j.error==='denied')?'الجلسة خلصت، اعمل تحديث للصفحة.':JSON.stringify(j);return j}
   window.TOKS={};
   var rows=(j.tokens||[]).map(function(t){
     TOKS[t.id]=t;
@@ -124,6 +131,7 @@ async function load(){
     +'<div class="tile"><div class="n">'+(st.devicesActivated||0)+'</div><div class="t">أجهزة مفعّلة على أكواد شغّالة</div></div>'
     +'<div class="tile"><div class="n">'+(st.devicesOnline||0)+'</div><div class="t">متصل دلوقتي</div><div class="t">متصل = الخدمة سمعت من الجهاز في آخر '+win+' دقيقة. الجهاز المفعّل اللي مش بيفتح التطبيق مش بيتحسب هنا.</div></div>'
     +'</div>';
+  return j;
 }
 function copyCode(id){
   var t=window.TOKS&&TOKS[id]?TOKS[id]:{};
