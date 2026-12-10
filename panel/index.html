@@ -21,6 +21,9 @@ th{color:var(--dim);font-weight:500;font-size:.72rem}
 code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.74rem;direction:ltr;display:inline-block}
 .muted{color:var(--dim);font-size:.76rem}
 .bad{color:var(--red);font-size:.8rem;margin-top:8px}
+td.code code{white-space:normal;word-break:break-all;font-size:.72rem}
+td.code button{margin-top:4px}
+.idtag{color:var(--dim);font-size:.68rem;font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;display:block}
 [hidden]{display:none!important}
 </style></head><body>
 <h1>لوحة مفاتيح التراخيص</h1>
@@ -102,9 +105,36 @@ async function load(){
       : '<button class="small ghost" onclick="act(\'renew\',\''+t.id+'\')">تجديد سنة</button> <button class="small danger" onclick="stopTok(\''+t.id+'\')">إيقاف</button>';
     if((t.devicesUsed||0)>0) act+=' <button class="small ghost" onclick="act(\'release\',\''+t.id+'\')">تحرير الأجهزة</button>';
     var tag=t.upstreamOnly?' <span class="muted">(من اللوحة التانية)</span>':'';
-    return '<tr><td>'+esc(t.label)+tag+'</td><td><code>'+t.id+'</code></td><td>'+(t.devicesUsed||0)+'/'+t.limit+'</td><td>'+st+'</td><td>'+act+'</td></tr>';
+    var codeCell=t.code
+      ? '<code>'+esc(t.code)+'</code><button class="small ghost" onclick="copyCode(\''+t.id+'\')">نسخ</button>'
+      : '<span class="muted">الكود مش محفوظ</span><button class="small ghost" onclick="rotateCode(\''+t.id+'\')">كود جديد</button>';
+    var used=(typeof t.devicesUsed==='number')?t.devicesUsed:0;
+    var lim=(typeof t.limit==='number')?t.limit:0;
+    return '<tr><td>'+esc(t.label)+tag+'<span class="idtag">'+t.id+'</span></td><td class="code">'+codeCell+'</td><td>'+used+' من '+lim+'</td><td>'+st+'</td><td>'+act+'</td></tr>';
   }).join('');
   box.innerHTML='<table><tr><th>العميل</th><th>الكود</th><th>أجهزة</th><th>الباقي</th><th></th></tr>'+rows+'</table><div class="muted" style="margin-top:8px">'+j.total+' توكن</div>';
+}
+function copyCode(id){
+  var t=window.TOKS&&TOKS[id]?TOKS[id]:{};
+  if(!t.code)return;
+  if(navigator.clipboard)navigator.clipboard.writeText(t.code);
+  if(window.event&&window.event.target)window.event.target.textContent='اتنسخ';
+}
+function rotateCode(id){
+  var t=window.TOKS&&TOKS[id]?TOKS[id]:{};
+  var name=t.label||'بدون اسم';
+  var msg='كود جديد لتوكن "'+name+'" ('+id+')؟\nالكود القديم هيبطّل شغله على طول، والكود الجديد هيظهر هنا وتقدر تنسخه في أي وقت.';
+  if(!confirm(msg))return;
+  api({action:'rotate_code',id:id}).then(function(j){
+    if(!j.ok){alert(j.message||j.error||'فشل');return}
+    load();
+    var box=el('list');
+    var note=document.createElement('div');
+    note.className='muted';
+    note.style.marginTop='8px';
+    note.innerHTML='الكود الجديد بتاع '+esc(name)+': <code>'+esc(j.token)+'</code>';
+    box.parentNode.insertBefore(note,box.nextSibling);
+  });
 }
 function stopTok(id){
   var t=window.TOKS&&TOKS[id]?TOKS[id]:{};
