@@ -69,32 +69,14 @@
     <div><b>أوسا كاد</b> <span>· رسم ومقاسات على الموبايل</span></div>
   </div>
 
-  <section class="card" id="trial">
+  <section class="card">
     <h2>جرّبه شهر</h2>
-    <p class="sub">اكتب اسمك ورقم الواتساب، والكود يظهر هنا على طول.</p>
-    <form id="f" novalidate>
-      <div class="field">
-        <label for="nm">الاسم</label>
-        <input id="nm" name="name" type="text" autocomplete="name" enterkeyhint="next" placeholder="اسمك">
-      </div>
-      <div class="field">
-        <label for="wa">رقم الواتساب</label>
-        <input id="wa" name="whatsapp" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" enterkeyhint="send" placeholder="201145061505">
-      </div>
-      <button class="btn" id="go" type="submit">هات كود التجربة</button>
-    </form>
-    <div class="err" id="err" hidden></div>
-    <div class="code" id="out" hidden>
-      <div class="k" id="outk">الكود بتاعك</div>
-      <div class="v" id="outv"></div>
-      <button class="btn ghost" id="copy" type="button">انسخ الكود</button>
-      <div class="note" id="outn">شهر كامل من أول تشغيل بالكود.</div>
-    </div>
+    <p class="sub">الكود والنسخة بييجوا من البوت على تليجرام، وبيوصلك على طول.</p>
   </section>
 
-  <a class="dl" href="https://github.com/livyer28-cpu/osa-hq/releases/download/osacad-0.31.126/OSACAD-0.31.126-lite-arm64.apk" download>
-    <b>حمّل أوسا كاد</b>
-    <small>الإصدار 0.31.126 · أندرويد 7 وأحدث · 0.96 ميجا</small>
+  <a class="dl" href="https://t.me/OSACAD_licence_bot">
+    <b>افتح البوت وخد الكود والنسخة</b>
+    <small>OSACAD_licence_bot · تليجرام</small>
   </a>
 
   <ul class="terms">
@@ -113,97 +95,5 @@
   </div>
 </div>
 
-<script>
-(function(){
-  "use strict";
-  var EP = "https://mgkjynftnixgozjgxdzg.supabase.co/functions/v1/licence/trial/lead";
-  var f = document.getElementById("f"), go = document.getElementById("go");
-  var nm = document.getElementById("nm"), wa = document.getElementById("wa");
-  var err = document.getElementById("err"), out = document.getElementById("out");
-  var outk = document.getElementById("outk"), outv = document.getElementById("outv"), outn = document.getElementById("outn");
-  var copy = document.getElementById("copy");
-  var busy = false;
-
-  var MSG = {
-    name: "اكتب الاسم الأول على الأقل.",
-    num:  "اكتب رقم الواتساب بالكود الدولي، زي 201145061505.",
-    net:  "مفيش نت. جرب تاني لما النت يرجع.",
-    busy: "التجربة مش متاحة دلوقتي، جرب بعد شوية",
-    slow: "جرب تاني بعد ساعة",
-    def:  "حصلت مشكلة. جرب تاني بعد شوية."
-  };
-
-  function say(t){ if(!t){ err.hidden = true; err.textContent = ""; return; } err.textContent = t; err.hidden = false; }
-
-  function digits(s){
-    return String(s||"").replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); })
-      .replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); })
-      .replace(/[^0-9+]/g, "");
-  }
-  function normNum(s){
-    var d = digits(s);
-    if (d.indexOf("00") === 0) d = d.slice(2);
-    d = d.replace(/\+/g, "");
-    return d;
-  }
-
-  function show(code, isRepeat){
-    outv.textContent = code;
-    outk.textContent = isRepeat ? "نفس كودك" : "الكود بتاعك";
-    outn.textContent = isRepeat ? "ده نفس الكود اللي وصلك قبل كده، وشهر من أول تشغيل." : "شهر كامل من أول تشغيل بالكود.";
-    out.hidden = false;
-    copy.textContent = "انسخ الكود";
-  }
-
-  f.addEventListener("submit", function(ev){
-    ev.preventDefault();
-    if (busy) return;
-    say("");
-    var name = (nm.value || "").trim();
-    if (name.length < 2) { say(MSG.name); nm.focus(); return; }
-    var num = normNum(wa.value);
-    if (num.length < 8 || num.length > 15) { say(MSG.num); wa.focus(); return; }
-
-    busy = true; go.disabled = true; var label = go.textContent; go.textContent = "بيتبعت…";
-    fetch(EP, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: name, whatsapp: "+" + num })
-    }).then(function(r){
-      return r.text().then(function(t){
-        var j = null; try { j = JSON.parse(t); } catch(e){}
-        return { status: r.status, j: j };
-      });
-    }).then(function(res){
-      var j = res.j || {};
-      if (res.status === 200 && j.ok && j.code) { show(j.code, !!j.repeat); return; }
-      if (res.status === 400) {
-        say(j.error === "name_required" ? MSG.name : (j.error === "whatsapp_required" ? MSG.num : MSG.num));
-        return;
-      }
-      if (res.status === 429) { say(MSG.slow); return; }
-      if (res.status === 503) { say(MSG.busy); return; }
-      say(MSG.def);
-    }).catch(function(){ say(MSG.net); }).then(function(){
-      busy = false; go.disabled = false; go.textContent = label;
-    });
-  });
-
-  copy.addEventListener("click", function(){
-    var code = outv.textContent || "";
-    function done(){ copy.textContent = "اتنسخ"; }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(code).then(done, function(){ fallback(); });
-    } else { fallback(); }
-    function fallback(){
-      try {
-        var r = document.createRange(); r.selectNodeContents(outv);
-        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
-        document.execCommand("copy"); s.removeAllRanges(); done();
-      } catch(e){}
-    }
-  });
-})();
-</script>
 </body>
 </html>
