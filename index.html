@@ -79,6 +79,17 @@ button{font-family:inherit}
 .sec{margin-top:11px;border-top:1px solid var(--line);padding-top:9px}
 .sec .k{font-size:.56rem;color:var(--dim);margin-bottom:4px;letter-spacing:.01em}
 .sec .v{font-size:.75rem;line-height:1.75;color:#c8d1dc}
+.lockrow{display:flex;gap:7px}
+.lockrow input,.orderbox textarea{flex:1;min-width:0;background:#0b0f15;border:1px solid var(--line2);border-radius:10px;
+  color:var(--txt);font:inherit;font-size:.76rem;padding:8px 10px;outline:none}
+.orderbox{display:none;flex-direction:column;gap:7px}
+.orderbox.on{display:flex}
+.lockrow.off{display:none}
+.send{flex:none;font-size:.72rem;font-weight:600;color:#17120a;background:var(--gold);border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
+.send[disabled]{opacity:.45}
+.ohint{font-size:.56rem;color:var(--dim);margin-top:6px;line-height:1.6}
+.ohint.ok{color:var(--green)}
+.ohint.bad{color:#e0765a}
 .note{position:fixed;inset-inline-end:12px;top:56px;z-index:35;font-size:.6rem;color:#4a3208;background:rgba(255,241,204,.95);
   border:1px solid rgba(201,162,74,.5);border-radius:8px;padding:4px 9px;opacity:0;transition:.4s;pointer-events:none}
 .note.on{opacity:1}
@@ -129,6 +140,19 @@ body.walking .mute{display:none}
   <div class="meta"><span id="sId">—</span><span class="chip"><i id="sDot"></i><span id="sSt">—</span></span></div>
   <div class="sec"><div class="k">شغله دلوقتي</div><div class="v" id="sStatus">—</div></div>
   <div class="sec"><div class="k">مستلم إيه</div><div class="v" id="sOwns">—</div></div>
+  <div class="sec"><div class="k">آخر نتيجة</div><div class="v" id="sResult">لسه مفيش نتيجة من الوكيل ده.</div></div>
+  <div class="sec">
+    <div class="k">ابعت أمر للوكيل</div>
+    <div class="lockrow" id="lockRow">
+      <input id="pinInput" type="password" inputmode="text" autocomplete="off" placeholder="رمز الدخول" aria-label="رمز الدخول">
+      <button class="send" id="unlockBtn" type="button">فتح</button>
+    </div>
+    <div id="orderBox" class="orderbox">
+      <textarea id="orderText" rows="2" placeholder="اكتب الأمر هنا…" aria-label="الأمر"></textarea>
+      <button class="send" id="sendBtn" type="button">ابعت الأمر</button>
+    </div>
+    <div class="ohint" id="orderHint">الأوامر بتوصل للوكيل، والنتيجة بترجع على الكارت هنا.</div>
+  </div>
 </div>
 
 <div class="joy" id="joy"><b id="joyKnob"></b></div>
@@ -698,6 +722,9 @@ function openSheet(s){
   document.getElementById('sDot').style.boxShadow = '0 0 0 3px ' + stt.c + '33';
   document.getElementById('sStatus').textContent = s.status || '—';
   document.getElementById('sOwns').textContent = s.owns || '—';
+  const rec = HQ.store[s.id];
+  document.getElementById('sResult').textContent = rec && rec.result ? rec.result : 'لسه مفيش نتيجة من الوكيل ده.';
+  refreshOrderUI();
   sheet.classList.add('on');
 }
 function closeSheet(){ sheet.classList.remove('on'); }
@@ -842,6 +869,135 @@ function step(){
   requestAnimationFrame(step);
 }
 
+
+/* ============ orders: page <-> agent over a public relay, end-to-end encrypted ============ */
+const HQ = { topic: 'osahq-9k4m2x7tq1v6z3p8', relay: 'https://ntfy.sh/', agentPub: null, keys: null, salt: null, store: {} };
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+
+async function ensureKeys(){
+  let k = LS.get('hq.keys', null);
+  if(!k){
+    const kp = await crypto.subtle.generateKey({name:'ECDH', namedCurve:'P-256'}, true, ['deriveKey','deriveBits']);
+    const pub = await crypto.subtle.exportKey('jwk', kp.publicKey);
+    const priv = await crypto.subtle.exportKey('jwk', kp.privateKey);
+    k = {pub, priv}; LS.set('hq.keys', k);
+  }
+  HQ.keys = k;
+  if(!LS.get('hq.salt', null)) LS.set('hq.salt', b64(crypto.getRandomValues(new Uint8Array(16))));
+  HQ.salt = LS.get('hq.salt');
+  HQ.store = LS.get('hq.store', {});
+}
+
+async function pinHash(pin){
+  const base = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name:'PBKDF2', salt: unb64(HQ.salt), iterations: 200000, hash:'SHA-256'}, base, 256);
+  return hex(bits);
+}
+
+async function sharedKey(myPrivJwk, theirPubJwk){
+  const priv = await crypto.subtle.importKey('jwk', myPrivJwk, {name:'ECDH', namedCurve:'P-256'}, false, ['deriveKey']);
+  const pub = await crypto.subtle.importKey('jwk', theirPubJwk, {name:'ECDH', namedCurve:'P-256'}, false, []);
+  return crypto.subtle.deriveKey({name:'ECDH', public: pub}, priv, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function seal(theirPubJwk, obj){
+  const key = await sharedKey(HQ.keys.priv, theirPubJwk);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, enc.encode(JSON.stringify(obj)));
+  return {iv: b64(iv), ct: b64(ct)};
+}
+async function open_(theirPubJwk, iv, ct){
+  const key = await sharedKey(HQ.keys.priv, theirPubJwk);
+  const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv: unb64(iv)}, key, unb64(ct));
+  return JSON.parse(dec.decode(plain));
+}
+async function publish(obj){
+  const r = await fetch(HQ.relay + HQ.topic, {method:'POST', body: JSON.stringify(obj), headers:{'Content-Type':'text/plain'}});
+  return r.ok;
+}
+
+let lastPoll = Math.floor(Date.now()/1000) - 120;
+async function poll(){
+  try{
+    const r = await fetch(HQ.relay + HQ.topic + '/json?poll=1&since=' + lastPoll, {cache:'no-store'});
+    if(!r.ok) return;
+    const txt = await r.text();
+    for(const line of txt.split('\n')){
+      if(!line.trim()) continue;
+      let m; try{ m = JSON.parse(line); }catch(e){ continue; }
+      if(m.time && m.time > lastPoll) lastPoll = m.time;
+      if(m.event !== 'message' || !m.message) continue;
+      let p; try{ p = JSON.parse(m.message); }catch(e){ continue; }
+      if(p.t === 'agent' && p.pub){ HQ.agentPub = p.pub; LS.set('hq.agentPub', p.pub); refreshOrderUI(); }
+      else if(p.t === 'result' && p.pub && p.iv && p.ct){
+        try{
+          const data = await open_(p.pub, p.iv, p.ct);
+          HQ.store[data.staff] = {order: data.order || '', result: data.text || '', ts: data.ts || ''};
+          LS.set('hq.store', HQ.store);
+          if(focused.id === data.staff) openSheet(currentStaff());
+          renderCards();
+        }catch(e){}
+      }
+    }
+  }catch(e){}
+}
+
+function currentStaff(){ return STAFF.find(s => s.id === focused.id); }
+function refreshOrderUI(){
+  const unlocked = !!LS.get('hq.pin', '');
+  const lr = document.getElementById('lockRow'), ob = document.getElementById('orderBox'), hint = document.getElementById('orderHint');
+  if(!lr) return;
+  lr.classList.toggle('off', unlocked);
+  ob.classList.toggle('on', unlocked);
+  if(!unlocked){ hint.className = 'ohint'; hint.textContent = 'الأوامر محتاجة رمز الدخول بتاعك. الوكيل بيمشي على الأمر ويرجّع النتيجة على الكارت.'; return; }
+  if(!HQ.agentPub){ hint.className = 'ohint bad'; hint.textContent = 'الوكيل مش متصل دلوقتي — استنى دقيقة وجرب تاني.'; return; }
+  hint.className = 'ohint ok'; hint.textContent = 'متصل بالوكيل. الأمر بيتبعت مشفّر، والنتيجة بترجع على الكارت.';
+}
+
+async function unlock(){
+  const inp = document.getElementById('pinInput');
+  const pin = (inp.value || '').trim();
+  const hint = document.getElementById('orderHint');
+  if(pin.length < 6){ hint.className = 'ohint bad'; hint.textContent = 'الرمز لازم ٦ حروف أو أرقام على الأقل.'; return; }
+  LS.set('hq.pin', pin);
+  inp.value = '';
+  await publish({t:'page', pub: HQ.keys.pub, pinHash: await pinHash(pin), salt: HQ.salt, ts: Date.now()});
+  refreshOrderUI();
+}
+
+async function sendOrder(){
+  const ta = document.getElementById('orderText');
+  const text = (ta.value || '').trim();
+  const hint = document.getElementById('orderHint');
+  const s = currentStaff();
+  if(!text || !s) return;
+  if(!HQ.agentPub){ hint.className = 'ohint bad'; hint.textContent = 'الوكيل مش متصل دلوقتي — استنى دقيقة وجرب تاني.'; return; }
+  const btn = document.getElementById('sendBtn');
+  btn.disabled = true; hint.className = 'ohint'; hint.textContent = 'بيتبعت…';
+  try{
+    const id = 'o' + Date.now().toString(36);
+    const box = await seal(HQ.agentPub, {id, staff: s.id, name: s.name, text, pin: LS.get('hq.pin',''), ts: new Date().toISOString()});
+    await publish({t:'order', id, pub: HQ.keys.pub, iv: box.iv, ct: box.ct});
+    HQ.store[s.id] = {order: text, result: 'مستني رد الوكيل…', ts: new Date().toISOString()};
+    LS.set('hq.store', HQ.store);
+    ta.value = '';
+    hint.className = 'ohint ok'; hint.textContent = 'الأمر اتبعت للوكيل — النتيجة هتنزل هنا أول ما تيجي.';
+    if(focused.id === s.id) openSheet(s);
+    renderCards();
+  }catch(e){
+    hint.className = 'ohint bad'; hint.textContent = 'الأمر مابعتش، جرب تاني.';
+  }
+  btn.disabled = false;
+}
+document.getElementById('unlockBtn').addEventListener('click', unlock);
+document.getElementById('sendBtn').addEventListener('click', sendOrder);
+
 /* ============ state ============ */
 function applyState(d){
   if(!d || !d.staff || !d.staff.length) return false;
@@ -864,6 +1020,11 @@ renderCards();
 resize();
 if(window.ResizeObserver) new ResizeObserver(resize).observe(stage);
 window.addEventListener('orientationchange', () => setTimeout(resize, 250));
+ensureKeys().then(() => {
+  HQ.agentPub = LS.get('hq.agentPub', null);
+  refreshOrderUI(); poll();
+  setInterval(() => { if(!document.hidden) poll(); }, 20000);
+});
 loadState(true);
 setInterval(() => loadState(false), 90000);
 requestAnimationFrame(step);
