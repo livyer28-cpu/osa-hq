@@ -908,9 +908,9 @@ async function ensureSign(){
   }
   HQ.sig = k;
   const spki = await crypto.subtle.exportKey('spki', await crypto.subtle.importKey('jwk', k.pub, {name:'ECDSA', namedCurve:'P-256'}, true, ['verify']));
-  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', spki)).slice(0,4);
-  HQ.fp = [...d].map(b => b.toString(16).padStart(2,'0')).join('').toUpperCase();
-  HQ.fp = HQ.fp.slice(0,4) + '-' + HQ.fp.slice(4);
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', spki)).slice(0,8);
+  const h = [...d].map(b => b.toString(16).padStart(2,'0')).join('').toUpperCase();
+  HQ.fp = [h.slice(0,4), h.slice(4,8), h.slice(8,12), h.slice(12,16)].join('-');
   const el = document.getElementById('fpCode');
   if(el) el.textContent = HQ.fp;
 }
@@ -997,16 +997,36 @@ async function unlock(){
   refreshOrderUI();
 }
 
+async function freshAgentKey(){
+  try{
+    const since = Math.floor(Date.now()/1000) - 6*3600;
+    const r = await fetch(HQ.relay + HQ.topic + '/json?poll=1&since=' + since, {cache:'no-store'});
+    if(r.ok){
+      const txt = await r.text();
+      let found = null;
+      for(const line of txt.split('\n')){
+        if(!line.trim()) continue;
+        let m; try{ m = JSON.parse(line); }catch(e){ continue; }
+        if(m.event !== 'message' || !m.message) continue;
+        let p; try{ p = JSON.parse(m.message); }catch(e){ continue; }
+        if(p.t === 'agent' && p.pub) found = p.pub;
+      }
+      if(found){ HQ.agentPub = found; LS.set('hq.agentPub', found); refreshOrderUI(); }
+    }
+  }catch(e){}
+  return HQ.agentPub;
+}
+
 async function sendOrder(){
   const ta = document.getElementById('orderText');
   const text = (ta.value || '').trim();
   const hint = document.getElementById('orderHint');
   const s = currentStaff();
   if(!text || !s) return;
-  if(!HQ.agentPub){ hint.className = 'ohint bad'; hint.textContent = 'الوكيل مش متصل دلوقتي — استنى دقيقة وجرب تاني.'; return; }
   const btn = document.getElementById('sendBtn');
   btn.disabled = true; hint.className = 'ohint'; hint.textContent = 'بيتبعت…';
   try{
+    if(!await freshAgentKey()){ hint.className = 'ohint bad'; hint.textContent = 'الوكيل مش متصل دلوقتي — استنى دقيقة وجرب تاني.'; btn.disabled = false; return; }
     const id = 'o' + Date.now().toString(36);
     const box = await seal(HQ.agentPub, {id, staff: s.id, name: s.name, text, pin: LS.get('hq.pin',''), ts: new Date().toISOString()});
     const signed = 'osa-hq-order-v1|' + id + '|' + box.iv + '|' + box.ct;
